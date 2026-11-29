@@ -56,3 +56,53 @@ test.describe("Contact form", () => {
     expect(fetchCalled).toBe(false);
   });
 });
+
+test.describe("Contact form: 何で当社を知りましたか (任意)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${BASE_URL}/contact.html`, { waitUntil: "domcontentloaded" });
+  });
+
+  test("(e) source select exists, is optional, and defaults to unselected", async ({ page }) => {
+    const select = page.locator('#inquiry-form select[name="source"]');
+    await expect(select).toHaveCount(1);
+    await expect(select).not.toHaveAttribute("required", /.*/);
+    await expect(select).toHaveValue("");
+    const labels = await select.locator("option").allTextContents();
+    expect(labels).toEqual(["選択してください", "X", "note", "Discord", "ご紹介", "検索", "学会・講演", "その他"]);
+  });
+
+  test("(f) free-text field is hidden until その他, has maxlength and is optional", async ({ page }) => {
+    const wrap = page.locator("#contact-source-other-wrap");
+    const input = page.locator('#inquiry-form input[name="sourceOther"]');
+    await expect(wrap).toHaveClass(/hidden/);
+    await expect(input).not.toHaveAttribute("required", /.*/);
+    await expect(input).toHaveAttribute("maxlength", "100");
+    await page.locator('#inquiry-form select[name="source"]').selectOption("other");
+    await expect(wrap).not.toHaveClass(/hidden/);
+    await page.locator('#inquiry-form select[name="source"]').selectOption("x");
+    await expect(wrap).toHaveClass(/hidden/);
+  });
+
+  test("(g) source is sent in the JSON payload and reset returns it to unselected", async ({ page }) => {
+    let payload = null;
+    await page.route("**/api/contact", async (route) => {
+      payload = JSON.parse(route.request().postData());
+      await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.evaluate(() => {
+      window.turnstile = { getResponse: () => "test-token", reset: () => {} };
+    });
+    await page.fill("#contact-org", "テスト病院");
+    await page.fill("#contact-name", "山田 太郎");
+    await page.fill("#contact-email", "yamada@example.test");
+    await page.fill("#contact-message", "本文");
+    await page.locator('#inquiry-form select[name="source"]').selectOption("other");
+    await page.fill('#inquiry-form input[name="sourceOther"]', "知人のブログ");
+    await page.click("#contact-submit");
+    await expect(page.locator("#form-status")).toHaveText("送信しました。ありがとうございました。");
+    expect(payload.source).toBe("other");
+    expect(payload.sourceOther).toBe("知人のブログ");
+    await expect(page.locator('#inquiry-form select[name="source"]')).toHaveValue("");
+    await expect(page.locator("#contact-source-other-wrap")).toHaveClass(/hidden/);
+  });
+});
