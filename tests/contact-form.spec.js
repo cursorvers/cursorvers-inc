@@ -2,6 +2,31 @@ const { test, expect } = require("@playwright/test");
 
 const BASE_URL = process.env.BASE_URL || "http://localhost:8000";
 
+// Turnstile の偽物。本物の api.js (async defer) がいつ読まれても結果が変わらないように、
+// (1) page.route で本物の api.js をこの偽物を定義する script に差し替え、
+// (2) page.addInitScript で page の script が動く前に偽物を置く。
+// (ページを読み込んだ後に window.turnstile を差し替える形は、本物が後から読まれると上書きされ、
+// token が空のまま送信されない。)
+const TURNSTILE_STUB_SCRIPT = `
+  window.turnstile = {
+    getResponse: function () { return "test-token"; },
+    reset: function () {},
+    render: function () {}
+  };
+`;
+// 確かめ用: この値 (ms) だけ api.js の応答を遅らせる。既定は 0。
+const TURNSTILE_STUB_DELAY_MS = Number(process.env.TURNSTILE_STUB_DELAY_MS || 0);
+
+async function stubTurnstile(page) {
+  await page.route(/https:\/\/challenges\.cloudflare\.com\/turnstile\//, async (route) => {
+    if (TURNSTILE_STUB_DELAY_MS > 0) {
+      await new Promise((resolve) => setTimeout(resolve, TURNSTILE_STUB_DELAY_MS));
+    }
+    await route.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE_STUB_SCRIPT });
+  });
+  await page.addInitScript(TURNSTILE_STUB_SCRIPT);
+}
+
 test.describe("Contact form", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(`${BASE_URL}/contact.html`, { waitUntil: "domcontentloaded" });
@@ -59,6 +84,7 @@ test.describe("Contact form", () => {
 
 test.describe("Contact form: 何で当社を知りましたか (任意)", () => {
   test.beforeEach(async ({ page }) => {
+    await stubTurnstile(page);
     await page.goto(`${BASE_URL}/contact.html`, { waitUntil: "domcontentloaded" });
   });
 
@@ -89,15 +115,16 @@ test.describe("Contact form: 何で当社を知りましたか (任意)", () => 
       payload = JSON.parse(route.request().postData());
       await route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     });
-    await page.evaluate(() => {
-      window.turnstile = { getResponse: () => "test-token", reset: () => {} };
-    });
     await page.fill("#contact-org", "テスト病院");
     await page.fill("#contact-name", "山田 太郎");
     await page.fill("#contact-email", "yamada@example.test");
     await page.fill("#contact-message", "本文");
     await page.locator('#inquiry-form select[name="source"]').selectOption("other");
     await page.fill('#inquiry-form input[name="sourceOther"]', "知人のブログ");
+    // 確かめ用: api.js の応答を遅らせているときは、遅れた応答が届いてから送信する
+    if (TURNSTILE_STUB_DELAY_MS > 0) {
+      await page.waitForTimeout(TURNSTILE_STUB_DELAY_MS + 500);
+    }
     await page.click("#contact-submit");
     await expect(page.locator("#form-status")).toHaveText("送信しました。ありがとうございました。");
     expect(payload.source).toBe("other");
