@@ -13,6 +13,7 @@ const MAX_NAME = 100;
 const MAX_EMAIL = 254;
 const MAX_PHONE = 30;
 const MAX_MESSAGE = 5000;
+const MAX_SOURCE_OTHER = 100;
 
 interface ContactPayload {
   type?: unknown;
@@ -21,6 +22,8 @@ interface ContactPayload {
   email?: unknown;
   phone?: unknown;
   message?: unknown;
+  source?: unknown;
+  sourceOther?: unknown;
   turnstileToken?: unknown;
   website?: unknown;
 }
@@ -34,6 +37,40 @@ function json(data: unknown, status: number): Response {
 
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.length > 0;
+}
+
+// 問い合わせフォームの任意 1 問「何で当社を知りましたか」の選択肢 (許可リスト)
+const CONTACT_SOURCES = [
+  "x",
+  "note",
+  "discord",
+  "referral",
+  "search",
+  "conference",
+  "other",
+] as const;
+const CONTACT_SOURCE_LABELS: Record<(typeof CONTACT_SOURCES)[number], string> = {
+  x: "X",
+  note: "note",
+  discord: "Discord",
+  referral: "ご紹介",
+  search: "検索",
+  conference: "学会・講演",
+  other: "その他",
+};
+
+// リスト外・未回答は空文字列に丸める (通知では「未回答」と載せる)
+function normalizeSource(v: unknown): string {
+  return typeof v === "string" &&
+    (CONTACT_SOURCES as readonly string[]).includes(v)
+    ? v
+    : "";
+}
+
+// 自由記入は長さを切り、改行は空白に潰して通知の本文を 1 行に保つ
+function normalizeSourceOther(v: unknown): string {
+  if (typeof v !== "string") return "";
+  return v.replace(/[\r\n\t]+/g, " ").trim().slice(0, MAX_SOURCE_OTHER);
 }
 
 function isValidEmail(email: string): boolean {
@@ -152,6 +189,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const phone: string | null =
     typeof body.phone === "string" && body.phone.length > 0 ? body.phone : null;
   const message = body.message;
+  const source = normalizeSource(body.source);
+  const sourceOther =
+    source === "other" ? normalizeSourceOther(body.sourceOther) : "";
   const userAgent = request.headers.get("User-Agent") || null;
 
   // D1 insert
@@ -173,6 +213,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     `name: ${name}`,
     `email: ${email}`,
     `phone: ${phone ?? ""}`,
+    `何で当社を知りましたか: ${source ? CONTACT_SOURCE_LABELS[source as (typeof CONTACT_SOURCES)[number]] : "未回答"}${sourceOther ? ` (${sourceOther})` : ""}`,
     "",
     message,
   ].join("\n");
