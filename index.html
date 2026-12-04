@@ -1566,6 +1566,53 @@ header.glass-nav, .glass-nav {
   .cvx-client-logo .cvx-name-asc--sm { font-size: 12px; }
 }
 
+/* お知らせの動画の埋め込み (2026-12-04) */
+#news .news-embed {
+    padding: 0 0 24px;
+}
+
+#news .news-embed-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+}
+
+#news .news-embed-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+#news .news-embed-link {
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#news .news-embed-link a {
+    color: #E8501A;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#news .news-embed-link a:hover {
+    text-decoration: underline;
+}
+
+/* PC */
+@media (min-width: 768px) {
+    #news .news-embed {
+        margin-left: 352px;
+        max-width: 560px;
+        padding-bottom: 28px;
+    }
+}
+
 /* すべてのお知らせ */
 #news .news-list-more {
     display: flex;
@@ -2224,7 +2271,7 @@ header.glass-nav, .glass-nav {
             <div class="news-list">
                 <!-- 医療ビジネスメディア「COREMED」YouTube 動画 -->
                 <article class="news-row">
-                    <a href="https://youtu.be/3ozNHNiTkTw" target="_blank" rel="noopener noreferrer" class="news-row-link">
+                    <a href="news/2026-12-04-coremed-youtube.html" class="news-row-link">
                         <div class="news-card-v2-visual news-visual-lockup-card" aria-label="Cursorvers × COREMED">
                             <div class="news-visual-lockup">
                                 <span class="news-visual-brand">Cursorvers</span>
@@ -2242,10 +2289,16 @@ header.glass-nav, .glass-nav {
                                 【開業医の<wbr>AI活用】<wbr>有料版なら<wbr>安全？<wbr>患者情報は<wbr>入れていい？<wbr>最低限守る<wbr>3つの<wbr>ルール｜<wbr>大田原正幸先生<wbr>（前編）
                             </h3>
                             <p class="news-card-v2-lede jp-keep">
-                                医療ビジネスメディア<wbr>「COREMED」が<wbr>公開した<wbr>YouTube&nbsp;動画です。
+                                医療ビジネス<wbr>専門チャンネル<wbr>「COREMED」の<wbr>動画に、<wbr>大田原正幸が<wbr>出演しました。<wbr>開業医の<wbr>先生方に<wbr>向けて、<wbr>生成AIを<wbr>安全に<wbr>使うための<wbr>最低限の<wbr>ルールを<wbr>紹介しています。
                             </p>
                         </div>
                     </a>
+                    <div class="news-embed">
+                        <div class="news-embed-frame">
+                            <iframe src="https://www.youtube-nocookie.com/embed/3ozNHNiTkTw" title="【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール｜大田原正幸先生（前編）" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                        <p class="news-embed-link"><a href="https://youtu.be/3ozNHNiTkTw" target="_blank" rel="noopener noreferrer">YouTube&nbsp;で見る<svg width="12" height="12" fill="currentColor" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-up-right-from-square"></use></svg></a></p>
+                    </div>
                 </article>
 
                 <!-- Asclepath株式会社 AI ガバナンス顧問 就任 (先方ロゴは先方の承諾を得て使用) -->
