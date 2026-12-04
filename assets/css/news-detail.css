@@ -1,0 +1,26 @@
+/*
+ * お知らせの個別の頁 (news/*.html) だけが読む共通の決まり。
+ * 縦の間隔を 3 段 (小・中・大) にそろえ、題名の字の大きさを全頁で 1 つの決まりにする。
+ * 値を変えたら、news/*.html の ?v= をそろえて上げる。
+ */
+
+.news-detail {
+  --nd-s: 0.75rem;   /* 小: 頭の塊の中 (パンくず・日付・題名・副題・英語の行の間) */
+  --nd-m: 1.5rem;    /* 中: 頁の頭からパンくずまで、頭の塊から本文の最初の枠まで (スマホ) */
+  --nd-l: 2.5rem;    /* 大: 背景のある帯の頭の内側の上下。本文の節と節の間 (mb-10 と h2 の上の余白) もこの値で、本文側はここでは変えない */
+  --nd-h1: clamp(1.375rem, 1rem + 1.25vw, 2.125rem); /* 題名: 22px〜34px */
+}
+@media (min-width: 768px) { .news-detail { --nd-m: 2rem; } }
+
+.news-detail .news-head { padding-top: var(--nd-m); padding-bottom: 0; }   /* 白い頭: 上は中、下は本文側の中に任せる */
+.news-detail .news-head--band { padding-top: var(--nd-l); padding-bottom: var(--nd-l); }   /* 背景のある帯の頭: 帯の内側の上下は大 */
+.news-detail .news-body { padding-top: var(--nd-m); padding-bottom: 3rem; }
+@media (min-width: 768px) { .news-detail .news-body { padding-bottom: 4rem; } }
+
+.news-detail .news-head nav[aria-label="パンくずリスト"] { margin-bottom: var(--nd-s); }
+.news-detail .news-head div:has(> time) { margin-bottom: var(--nd-s); }
+
+.news-detail h1.hero-h1 { font-size: var(--nd-h1); line-height: 1.4; margin-bottom: 0; }
+.news-detail h1.hero-h1 > span.font-medium { display: block; margin-top: var(--nd-s); line-height: 1.6; }
+.news-detail h1.hero-h1 > br.br-pc:has(+ span.font-medium) { display: none; }
+.news-detail h1.hero-h1 + .en-line { margin-top: var(--nd-s); margin-bottom: 0; }
