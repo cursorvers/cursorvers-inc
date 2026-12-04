@@ -50,71 +50,6 @@
         .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
-        /* お知らせ: 説明と動画の埋め込み */
-        .news-item-detail { padding: 0 0 24px; max-width: 640px; }
-        .news-item-desc { font-size: 15px; line-height: 1.8; color: #52525B; margin: 0 0 16px; }
-        .news-embed-frame {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #000;
-        }
-        .news-embed-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-        .news-embed-link { margin-top: 12px; font-size: 14px; font-weight: 600; }
-        .news-embed-link a { color: #E8501A; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-        .news-embed-link a:hover { text-decoration: underline; }
-        .yt-facade {
-            display: block;
-            width: 100%;
-            height: 100%;
-            position: relative;
-            padding: 0;
-            border: 0;
-            margin: 0;
-            background: #000;
-            cursor: pointer;
-        }
-
-        .yt-facade img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .yt-facade-play {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 68px;
-            height: 48px;
-            border-radius: 12px;
-            background: rgba(23, 23, 23, .8);
-            transform: translate(-50%, -50%);
-            transition: background .2s;
-        }
-
-        .yt-facade-play::before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            border-top: 12px solid transparent;
-            border-bottom: 12px solid transparent;
-            border-left: 20px solid #fff;
-        }
-
-        .yt-facade:hover .yt-facade-play,
-        .yt-facade:focus-visible .yt-facade-play {
-            background: #f00;
-        }
-
-        .yt-facade:focus-visible {
-            outline: 3px solid #E8501A;
-            outline-offset: 3px;
-        }
 </style>
 </head>
 
@@ -186,17 +121,6 @@
                             <p class="text-base md:text-lg font-medium text-brand-black group-hover:text-flame transition-colors flex-1 jp-keep">【開業医の<wbr>AI活用】<wbr>有料版なら<wbr>安全？<wbr>患者情報は<wbr>入れていい？<wbr>最低限守る<wbr>3つの<wbr>ルール<wbr>（前編）</p>
                             <svg class="hidden sm:block shrink-0 text-gray-300 group-hover:text-flame transition-colors" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                         </a>
-                        <div class="news-item-detail">
-                            <p class="news-item-desc jp-keep">
-                                医療ビジネス<wbr>専門チャンネル<wbr>「COREMED」の<wbr>動画に、<wbr>大田原正幸が<wbr>出演しました。<wbr>開業医の<wbr>先生方に<wbr>向けて、<wbr>生成AIを<wbr>安全に<wbr>使うための<wbr>最低限の<wbr>ルールを<wbr>紹介しています。
-                            </p>
-                            <div class="news-embed">
-                                <div class="news-embed-frame">
-                                    <button type="button" class="yt-facade" data-yt-id="3ozNHNiTkTw" data-yt-title="【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）" aria-label="動画を再生：【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）"><img src="https://i.ytimg.com/vi/3ozNHNiTkTw/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="yt-facade-play" aria-hidden="true"></span></button>
-                                </div>
-                                <p class="news-embed-link"><a href="https://youtu.be/3ozNHNiTkTw" target="_blank" rel="noopener noreferrer">YouTube&nbsp;で見る<svg width="12" height="12" fill="currentColor" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-up-right-from-square"></use></svg></a></p>
-                            </div>
-                        </div>
                     </li>
                     <!-- News Item: Asclepath株式会社 AI ガバナンス顧問 就任 -->
                     <li>
@@ -394,6 +318,6 @@
     <script src="assets/js/nav.js" defer></script>
     <script src="assets/js/reveal.js" defer></script>
     <script src="assets/js/cookie-consent.js" defer></script>
-    <script src="assets/js/yt-facade.js" defer></script></body>
+</body>
 
 </html>

@@ -1566,106 +1566,6 @@ header.glass-nav, .glass-nav {
   .cvx-client-logo .cvx-name-asc--sm { font-size: 12px; }
 }
 
-/* お知らせの動画の埋め込み (2026-12-04) */
-#news .news-embed {
-    padding: 0 0 24px;
-}
-
-#news .news-embed-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #000;
-}
-
-#news .news-embed-frame iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-#news .news-embed-link {
-    margin-top: 12px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-#news .news-embed-link a {
-    color: #E8501A;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-#news .news-embed-link a:hover {
-    text-decoration: underline;
-}
-
-/* 動画は押してから読み込む (file:// の preview でエラー 153 を出さない) */
-.yt-facade {
-    display: block;
-    width: 100%;
-    height: 100%;
-    position: relative;
-    padding: 0;
-    border: 0;
-    margin: 0;
-    background: #000;
-    cursor: pointer;
-}
-
-.yt-facade img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.yt-facade-play {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 68px;
-    height: 48px;
-    border-radius: 12px;
-    background: rgba(23, 23, 23, .8);
-    transform: translate(-50%, -50%);
-    transition: background .2s;
-}
-
-.yt-facade-play::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border-top: 12px solid transparent;
-    border-bottom: 12px solid transparent;
-    border-left: 20px solid #fff;
-}
-
-.yt-facade:hover .yt-facade-play,
-.yt-facade:focus-visible .yt-facade-play {
-    background: #f00;
-}
-
-.yt-facade:focus-visible {
-    outline: 3px solid #E8501A;
-    outline-offset: 3px;
-}
-
-/* PC */
-@media (min-width: 768px) {
-    #news .news-embed {
-        margin-left: 352px;
-        max-width: 560px;
-        padding-bottom: 28px;
-    }
-}
-
 /* すべてのお知らせ */
 #news .news-list-more {
     display: flex;
@@ -2316,7 +2216,7 @@ header.glass-nav, .glass-nav {
                 <div>
                     <p class="text-sm font-bold text-flame uppercase tracking-widest font-en mb-2">News &amp; Updates</p>
                     <h2 class="text-3xl md:text-4xl font-bold text-brand-black">お知らせ</h2>
-                    <p lang="en" class="en-line mt-3 max-w-2xl">Recent news: a COREMED YouTube video featuring Dr. Masayuki Otawara, appointment as AI governance advisor to Asclepath, acceptance into AWS Activate (Founders) and NVIDIA Inception, selection for Anthropic's Claude Startup Program, an excellence award for a conference presentation, and upcoming conference&nbsp;talks.</p>
+                    <p lang="en" class="en-line mt-3 max-w-2xl">Recent news: our founder Masayuki Otawara's appearance in a COREMED YouTube video, appointment as AI governance advisor to Asclepath, acceptance into AWS Activate (Founders) and NVIDIA Inception, selection for Anthropic's Claude Startup Program, an excellence award for a conference presentation, and upcoming conference&nbsp;talks.</p>
                 </div>
             </div>
 
@@ -2342,16 +2242,10 @@ header.glass-nav, .glass-nav {
                                 【開業医の<wbr>AI活用】<wbr>有料版なら<wbr>安全？<wbr>患者情報は<wbr>入れていい？<wbr>最低限守る<wbr>3つの<wbr>ルール<wbr>（前編）
                             </h3>
                             <p class="news-card-v2-lede jp-keep">
-                                医療ビジネス<wbr>専門チャンネル<wbr>「COREMED」の<wbr>動画に、<wbr>大田原正幸が<wbr>出演しました。<wbr>開業医の<wbr>先生方に<wbr>向けて、<wbr>生成AIを<wbr>安全に<wbr>使うための<wbr>最低限の<wbr>ルールを<wbr>紹介しています。
+                                当社&nbsp;Founder&nbsp;の<wbr>大田原正幸が、<wbr>医療ビジネス<wbr>専門チャンネル<wbr>「COREMED」の<wbr>YouTube&nbsp;動画に<wbr>出演しました。<wbr>開業医の<wbr>先生方に<wbr>向けて、<wbr>生成AIを<wbr>安全に<wbr>使うための<wbr>最低限の<wbr>ルールを<wbr>お話ししています。
                             </p>
                         </div>
                     </a>
-                    <div class="news-embed">
-                        <div class="news-embed-frame">
-                            <button type="button" class="yt-facade" data-yt-id="3ozNHNiTkTw" data-yt-title="【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）" aria-label="動画を再生：【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）"><img src="https://i.ytimg.com/vi/3ozNHNiTkTw/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="yt-facade-play" aria-hidden="true"></span></button>
-                        </div>
-                        <p class="news-embed-link"><a href="https://youtu.be/3ozNHNiTkTw" target="_blank" rel="noopener noreferrer">YouTube&nbsp;で見る<svg width="12" height="12" fill="currentColor" aria-hidden="true"><use href="assets/icons.svg#icon-arrow-up-right-from-square"></use></svg></a></p>
-                    </div>
                 </article>
 
                 <!-- Asclepath株式会社 AI ガバナンス顧問 就任 (先方ロゴは先方の承諾を得て使用) -->
@@ -2833,7 +2727,6 @@ header.glass-nav, .glass-nav {
     <script src="assets/js/nav.js" defer></script>
     <script src="assets/js/reveal.js" defer></script>
     <script src="assets/js/cookie-consent.js" defer></script>
-    <script src="assets/js/yt-facade.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const observer = new IntersectionObserver((entries) => {
