@@ -451,23 +451,36 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     expect(state.texts[0]).not.toContain("記録の下書き");
   });
 
-  test("幅 1440 では動画の枠は窓の右。幅 1024 では窓の下", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openTop(page);
-    const wide = await page.evaluate(() => {
-      const search = document.querySelector("#main .lp-hero__search").getBoundingClientRect();
-      const stage = document.querySelector("#main .lp-hero__stage").getBoundingClientRect();
-      return { searchRight: search.right, stageLeft: stage.left };
-    });
-    expect(wide.stageLeft).toBeGreaterThan(wide.searchRight);
-    await page.setViewportSize({ width: 1024, height: 900 });
-    await openTop(page);
-    const narrow = await page.evaluate(() => {
-      const search = document.querySelector("#main .lp-hero__search").getBoundingClientRect();
-      const stage = document.querySelector("#main .lp-hero__stage").getBoundingClientRect();
-      return { searchBottom: search.bottom, stageTop: stage.top };
-    });
-    expect(narrow.stageTop).toBeGreaterThan(narrow.searchBottom);
+  test("幅 1440 と 1024 で、字と窓は真ん中。動画は後ろ一面", async ({ page }) => {
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openTop(page);
+      const layout = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const cx = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.left + r.width / 2;
+        };
+        const search = document.querySelector("#main .lp-hero__search");
+        const h1 = document.querySelector("#main h1");
+        const backdrop = document.querySelector("#main .lp-hero__backdrop");
+        const stage = document.querySelector("#main .lp-hero__stage");
+        const bd = backdrop.getBoundingClientRect();
+        return {
+          vw,
+          searchCx: cx(search),
+          h1Cx: cx(h1),
+          backdropLeft: bd.left,
+          backdropWidth: bd.width,
+          hasStage: !!stage,
+        };
+      });
+      expect(Math.abs(layout.searchCx - layout.vw / 2)).toBeLessThanOrEqual(2);
+      expect(Math.abs(layout.h1Cx - layout.vw / 2)).toBeLessThanOrEqual(2);
+      expect(Math.abs(layout.backdropLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(layout.backdropWidth - layout.vw)).toBeLessThanOrEqual(1);
+      expect(layout.hasStage).toBe(false);
+    }
   });
 
   test("幅 390×844 で reduced-motion のとき、送ると panel が画面の中に scroll で入る", async ({ page }) => {
