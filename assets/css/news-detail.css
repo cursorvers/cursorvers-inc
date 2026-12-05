@@ -24,3 +24,6 @@
 .news-detail h1.hero-h1 > span.font-medium { display: block; margin-top: var(--nd-s); line-height: 1.6; }
 .news-detail h1.hero-h1 > br.br-pc:has(+ span.font-medium) { display: none; }
 .news-detail h1.hero-h1 + .en-line { margin-top: var(--nd-s); margin-bottom: 0; }
+
+/* 写真のタイルを帯の中に置く頭 (claude の頁)。タイルは 1400px 以上でだけ出て、帯の高さに対する割合と下端からの距離で置くので、帯が低いとタイルどうしが重なる。この幅でだけ帯の高さの下限を置く。 */
+@media (min-width: 1400px) { .news-detail .news-head--tiles { min-height: 520px; } }
