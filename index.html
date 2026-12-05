@@ -1316,23 +1316,23 @@ header.glass-nav, .glass-nav {
     </header>
 
     <!-- Hero Section (2026-12-05 に縦並びへ替えた。差し色 1 つ)。
-     全面背景: 自サイトの動画 4 本 (wave / clouds / doctor / library、各 10 秒) を 8 秒ごとにクロスフェードで切替。
+     全面背景: 自サイトの動画 4 本 (wave / clouds / doctor / library、各 10 秒) を、それぞれの尺 (data-dwell: 波 8・雲 6・医師 6・図書館 8 秒) で順に、頭からクロスフェードで切替。
      白いベール (.55) をかけ、小さい文字には白い下地を敷く。
      先に取りにいくのはクリップ0だけ (AGENTS.md R7)。ほかは読み込み後に準備する。
      reduced-motion では 1 枚の静止画で止める。一時停止ボタンあり (WCAG 2.2.2)。iPhone の自動再生は AGENTS.md R6・R7 の型どおり。
      フェイルセーフ: JS や動画が失敗しても、静止画 (poster) と文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
 <section id="main" class="hero-mono lp-hero" aria-labelledby="hero-title">
   <div class="lp-hero__backdrop" aria-hidden="true" data-hero-clips data-active="0" data-mobile="video">
-    <video class="hero-video lp-hero__clip is-active" data-hero-video data-clip="0" autoplay muted loop playsinline webkit-playsinline preload="auto"
+    <video class="hero-video lp-hero__clip is-active" data-hero-video data-clip="0" data-dwell="8" autoplay muted loop playsinline webkit-playsinline preload="auto"
       src="hero_v14_mobile.mp4" data-src-mobile="hero_v14_mobile.mp4" data-src-desktop="hero_v14_pc.mp4"
       poster="assets/hero-rotate/hero-clip-01-wave-v1-800.webp"></video>
-    <video class="lp-hero__clip" data-clip="1" muted loop playsinline webkit-playsinline preload="none"
+    <video class="lp-hero__clip" data-clip="1" data-dwell="6" muted loop playsinline webkit-playsinline preload="none"
       data-clip-mobile="assets/video/hero-clip-clouds-v1-mobile.mp4" data-clip-desktop="assets/video/hero-clip-clouds-v1-pc.mp4"
       data-poster="assets/hero-rotate/hero-clip-02-clouds-v1-800.webp"></video>
-    <video class="lp-hero__clip" data-clip="2" muted loop playsinline webkit-playsinline preload="none"
+    <video class="lp-hero__clip" data-clip="2" data-dwell="6" muted loop playsinline webkit-playsinline preload="none"
       data-clip-mobile="assets/video/hero-clip-doctor-v1-mobile.mp4" data-clip-desktop="assets/video/hero-clip-doctor-v1-pc.mp4"
       data-poster="assets/hero-rotate/hero-clip-03-doctor-v1-800.webp"></video>
-    <video class="lp-hero__clip" data-clip="3" muted loop playsinline webkit-playsinline preload="none"
+    <video class="lp-hero__clip" data-clip="3" data-dwell="8" muted loop playsinline webkit-playsinline preload="none"
       data-clip-mobile="assets/video/hero-clip-library-v1-mobile.mp4" data-clip-desktop="assets/video/hero-clip-library-v1-pc.mp4"
       data-poster="assets/hero-rotate/hero-clip-04-library-v1-800.webp"></video>
     <noscript><style>#main .lp-hero__clip { display: none; } #main .lp-hero__backdrop { background: url("assets/hero-rotate/hero-clip-01-wave-v1-1600.webp") center / cover no-repeat; }</style></noscript>
@@ -1380,8 +1380,8 @@ header.glass-nav, .glass-nav {
     <button type="button" lang="en" class="hero-mono__pause" id="heroPause" aria-pressed="false" data-state="playing" hidden>Pause</button>
   </div>
   <script>
-  /* 背景動画の再生 (iPhone Safari の自動再生を確実にする。AGENTS.md R6・R7) と一時停止 (WCAG 2.2.2)。
-     クリップ0 を先に用意し、読み込み後に 1〜3 を準備して 8 秒ごとに切替える。
+  /* 背景動画の再生 (iPhone Safari の自動再生を確実にする。AGENTS.md R6・R7) と一時停止 (WCAG 2.2.2)。各動画は data-dwell の尺だけ見せ、尺が来たら次の動画を頭から溶かして入れる。
+     1〜3 は順に 1 本ずつ読み込み、失敗したら 2 回までやり直し、それでもだめなら飛ばす。
      reduced-motion では再生せず Play を出し、切替えもしない。ボタンで止めたら勝手に再生し直さない */
   (function () {
     var video = document.querySelector('[data-hero-video]');
@@ -1402,16 +1402,18 @@ header.glass-nav, .glass-nav {
     var els = document.querySelectorAll('.lp-hero__clip[data-clip]');
     for (var i = 0; i < els.length; i++) { clips[els[i].getAttribute('data-clip')] = els[i]; }
     clips['0'] = video;
-    var ready = { '0': true, '1': false, '2': false, '3': false };
     var active = 0;
-    // 表示中のクリップを返す (0 は data-hero-video の要素)
     function current() { return clips[active] || video; }
+    function safePlay(el) {
+      var p = el.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    // 表示中で src のある動画だけ再生する
     function play() {
       if (paused) return;
       var el = current();
-      if (active !== 0 && !el.getAttribute('src')) return;
-      var p = el.play();
-      if (p && p.catch) p.catch(function () {});
+      if (!el || !el.getAttribute('src')) return;
+      safePlay(el);
     }
     function pauseActive() { current().pause(); }
     function render() {
@@ -1425,47 +1427,202 @@ header.glass-nav, .glass-nav {
       btn.addEventListener('click', function () {
         if (paused) {
           paused = false;
-          if (reduce) { video.play(); } else { play(); }
+          if (reduce) { safePlay(video); } else { play(); }
         } else {
           paused = true;
-          pauseActive();
+          if (reduce) { pauseActive(); } else { pauseAll(); }
         }
         render();
       });
     }
     if (paused) { video.pause(); } else { play(); }
     render();
-    window.addEventListener('pageshow', play);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
+    window.addEventListener('pageshow', function () { if (!paused) play(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { pauseAll(); } else if (!paused) { play(); }
+    });
     document.addEventListener('touchstart', play, { once: true, passive: true });
     if (window.performance && performance.mark) performance.mark('hero-video-armed');
 
     if (reduce) return; // reduced-motion では静止画のまま。1〜3 は読み込まない
 
-    // 準備: スマホかつ静止画モードなら poster だけ。それ以外は src を入れて読み込む
-    function prepare() {
-      var still = backdrop && backdrop.getAttribute('data-mobile') === 'still' && mqMobile.matches;
-      for (var n = 1; n <= 3; n++) {
-        (function (n) {
-          var el = clips[n];
-          if (!el) return;
-          if (still) {
-            var url = el.getAttribute('data-poster');
-            if (url) el.setAttribute('poster', url);
-            var img = new Image();
-            img.onload = function () { ready[n] = true; };
-            img.src = url;
-            return;
-          }
-          var src = el.getAttribute(mqMobile.matches ? 'data-clip-mobile' : 'data-clip-desktop');
-          if (!src) return;
-          el.setAttribute('src', src);
-          el.preload = 'auto';
-          el.addEventListener('canplay', function () { ready[n] = true; }, { once: true });
-          el.load();
-        })(n);
+    // ---- ここから切替え (reduced-motion 以外) ----
+    function pauseAll() { for (var k = 0; k < 4; k++) { if (clips[k]) clips[k].pause(); } }
+    var now = (window.performance && performance.now) ? function () { return performance.now(); } : function () { return new Date().getTime(); };
+    // loop を外す。見えている間に頭へ戻らないようにする
+    for (var j = 0; j < 4; j++) {
+      if (clips[j]) { clips[j].loop = false; clips[j].removeAttribute('loop'); }
+    }
+    // 尺とフェード
+    var dwell = {};
+    for (var d = 0; d < 4; d++) {
+      var v = clips[d] ? parseFloat(clips[d].getAttribute('data-dwell')) : NaN;
+      dwell[d] = (isFinite(v) && v > 0) ? v : 8;
+    }
+    var fadeMs = 1600;
+    var td = window.getComputedStyle(video).transitionDuration;
+    if (td) {
+      var first = td.split(',')[0].trim();
+      var m = /^([\d.]+)(ms|s)$/i.exec(first);
+      if (m) {
+        var n = parseFloat(m[1]);
+        fadeMs = m[2].toLowerCase() === 's' ? n * 1000 : n;
+        if (!isFinite(fadeMs) || fadeMs <= 0) fadeMs = 1600;
       }
     }
+    // 状態と計測
+    var state = { '0': video.readyState >= 2 ? 'ready' : 'loading', '1': 'idle', '2': 'idle', '3': 'idle' };
+    var retries = { '0': 0, '1': 0, '2': 0, '3': 0 };
+    var stillMode = backdrop && backdrop.getAttribute('data-mobile') === 'still' && mqMobile.matches;
+    var stillClip = { '0': false, '1': stillMode, '2': stillMode, '3': stillMode };
+    var lastTick = now();
+    var accum = 0; // src のない動画用の経過時間
+    var watchdogs = {};
+    function clearWatchdog(n) { if (watchdogs[n]) { clearTimeout(watchdogs[n]); watchdogs[n] = null; } }
+    function setWatchdog(n, delay) {
+      clearWatchdog(n);
+      watchdogs[n] = setTimeout(function () { watchdogs[n] = null; attemptFailed(n); }, delay);
+    }
+    function effectiveDwell(n) {
+      var el = clips[n];
+      var dd = dwell[n];
+      if (el && el.getAttribute('src') && isFinite(el.duration)) {
+        dd = Math.min(dd, el.duration - fadeMs / 1000 - 0.2);
+      }
+      return Math.max(dd, 1);
+    }
+    function elapsed(n) {
+      var el = clips[n];
+      if (el && el.getAttribute('src')) return el.currentTime;
+      return accum;
+    }
+    function nextIdleAfter(n) {
+      for (var k = 1; k <= 3; k++) {
+        var idx = (n + k) % 4;
+        if (idx >= 1 && state[idx] === 'idle') return idx;
+      }
+      return null;
+    }
+    function attemptFailed(n) {
+      if (state[n] !== 'loading') return;
+      clearWatchdog(n); // error と見張りが同じ回を 2 度数えない
+      if (retries[n] < 2) {
+        retries[n]++;
+        setTimeout(function () {
+          if (state[n] !== 'loading') return;
+          var el = clips[n];
+          if (stillClip[n]) {
+            var img = new Image();
+            img.onload = function () { markReady(n); };
+            img.onerror = function () { attemptFailed(n); };
+            img.src = el.getAttribute('data-poster');
+          } else {
+            var src = el.getAttribute(mqMobile.matches ? 'data-clip-mobile' : 'data-clip-desktop');
+            if (src) el.setAttribute('src', src);
+            el.load();
+          }
+          setWatchdog(n, 15000);
+        }, 1500 * retries[n]);
+      } else {
+        state[n] = 'failed';
+        var nx = nextIdleAfter(n);
+        if (nx !== null) loadClip(nx);
+      }
+    }
+    function markReady(n) {
+      clearWatchdog(n);
+      state[n] = 'ready';
+      // 次は先読みしない。表示が替わったとき (switchTo) に 1 本だけ読む (load 前は clip 0 だけ、通信を絞る)
+    }
+    function anyoneLoading() {
+      for (var k = 1; k <= 3; k++) { if (state[k] === 'loading') return true; }
+      return false;
+    }
+    function loadClip(n) {
+      if (n < 1 || n > 3 || state[n] !== 'idle') return;
+      if (anyoneLoading()) return; // 同時に読み込むのは 1 本だけ
+      var el = clips[n];
+      if (!el) return;
+      if (stillClip[n]) {
+        var url = el.getAttribute('data-poster');
+        if (!url) { state[n] = 'failed'; return; }
+        el.setAttribute('poster', url);
+        state[n] = 'loading';
+        setWatchdog(n, 15000);
+        var img = new Image();
+        img.onload = function () { markReady(n); };
+        img.onerror = function () { attemptFailed(n); };
+        img.src = url;
+        return;
+      }
+      var src = el.getAttribute(mqMobile.matches ? 'data-clip-mobile' : 'data-clip-desktop');
+      if (!src) { state[n] = 'failed'; return; }
+      el.addEventListener('canplay', function () { if (state[n] === 'loading') markReady(n); }, { once: true });
+      el.addEventListener('loadeddata', function () { if (state[n] === 'loading') markReady(n); }, { once: true });
+      el.addEventListener('error', function () { attemptFailed(n); });
+      el.setAttribute('src', src);
+      el.preload = 'auto';
+      state[n] = 'loading';
+      setWatchdog(n, 15000);
+      el.load();
+    }
+    // clip 0 がまだ用意できていなければ同じ規則で見張る
+    if (state['0'] === 'loading') {
+      video.addEventListener('canplay', function () { if (state['0'] === 'loading') markReady(0); }, { once: true });
+      video.addEventListener('loadeddata', function () { if (state['0'] === 'loading') markReady(0); }, { once: true });
+      video.addEventListener('error', function () { attemptFailed(0); });
+      setWatchdog(0, 15000);
+    }
+    function nextUsable(from) {
+      for (var k = 1; k <= 3; k++) {
+        var idx = (from + k) % 4;
+        if (state[idx] !== 'failed') return idx;
+      }
+      return null;
+    }
+    function switchTo(n) {
+      var old = clips[active];
+      var el = clips[n];
+      if (el && el.getAttribute('src')) {
+        try { el.currentTime = 0; } catch (e) {}
+        safePlay(el);
+      }
+      if (el) el.classList.add('is-active');
+      if (old) old.classList.remove('is-active');
+      active = n;
+      accum = 0;
+      if (backdrop) backdrop.setAttribute('data-active', String(n));
+      (function (oldEl) {
+        window.setTimeout(function () {
+          // フェード後に止める。ただし止める時点で表示中のクリップなら止めない
+          if (oldEl && oldEl !== clips[active] && oldEl.getAttribute('src')) oldEl.pause();
+        }, fadeMs + 100);
+      })(old);
+      var nx = nextUsable(n);
+      if (nx !== null && nx !== n && state[nx] === 'idle') loadClip(nx);
+    }
+    function tick() {
+      var t = now();
+      var delta = t - lastTick;
+      lastTick = t;
+      if (paused || document.hidden) return;
+      var cur = clips[active];
+      if (cur && !cur.getAttribute('src')) accum += delta / 1000;
+      if (elapsed(active) < effectiveDwell(active)) return;
+      var n = nextUsable(active);
+      if (n === null) {
+        // 他に使える動画がない。今のを loop で回し続ける
+        if (cur) { cur.loop = true; if (cur.getAttribute('src')) safePlay(cur); }
+        return;
+      }
+      if (state[n] === 'ready') { switchTo(n); return; }
+      // まだ用意できていない。今の動画は止まらず (loop は付けない。末尾で静止)。出来しだい切替える
+      if (state[n] === 'idle') loadClip(n);
+    }
+    setInterval(tick, 200);
+
+    // 準備: window load の後、余裕が出てから 1 だけ読み込む (あとは順に)
+    function prepare() { loadClip(1); }
     function startPrepare() {
       if (window.requestIdleCallback) {
         window.requestIdleCallback(prepare, { timeout: 2000 });
@@ -1473,36 +1630,11 @@ header.glass-nav, .glass-nav {
         window.setTimeout(prepare, 200);
       }
     }
-    if (document.readyState === 'complete') { startPrepare(); }
-    else { window.addEventListener('load', startPrepare); }
-
-    // 切替え: 8 秒ごとに次の準備のできたクリップへ。前のクリップはフェード後に止める
-    setInterval(function () {
-      if (paused || document.hidden) return;
-      var next = null;
-      for (var k = 1; k <= 3; k++) {
-        var idx = (active + k) % 4;
-        if (ready[idx]) { next = idx; break; }
-      }
-      if (next === null || next === active) return;
-      var el = clips[next];
-      var old = clips[active];
-      if (el.getAttribute('src')) {
-        try { el.currentTime = 0; } catch (e) {}
-        var p = el.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-      el.classList.add('is-active');
-      if (old) { old.classList.remove('is-active'); }
-      (function (old) {
-        window.setTimeout(function () {
-          // フェード後に止める。ただし止める時点で表示中のクリップなら止めない
-          if (old && old !== current() && old.getAttribute('src')) old.pause();
-        }, 1600);
-      })(old);
-      active = next;
-      if (backdrop) backdrop.setAttribute('data-active', String(next));
-    }, 8000);
+    var started = false;
+    function startOnce() { if (!started) { started = true; startPrepare(); } }
+    if (document.readyState === 'complete') { startOnce(); }
+    else { window.addEventListener('load', startOnce); }
+    window.setTimeout(startOnce, 8000); // load が来なければ 8 秒後でも始める
   })();
   </script>
 </section>
@@ -2553,7 +2685,7 @@ header.glass-nav, .glass-nav {
                     /* ?v= は CDN エッジキャッシュ迂回用 (sw.js は edge で 4h キャッシュされるため、
                        SW 更新を即配布するには登録 URL 側で cache key を変える。sw.js の
                        CACHE_VERSION 更新時はここも同じ値に上げること) */
-                    navigator.serviceWorker.register('/sw.js?v=2.4.2', { updateViaCache: 'none' })
+                    navigator.serviceWorker.register('/sw.js?v=2.4.5', { updateViaCache: 'none' })
                         .then((registration) => {
                             console.log('[PWA] Service Worker registered:', registration.scope);
                             registration.update().catch(() => {});

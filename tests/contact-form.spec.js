@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
-const BASE_URL = process.env.BASE_URL || "http://localhost:8000";
+// 開く先は playwright.config.js の baseURL (BASE_URL があれば本番、無ければ 127.0.0.1:PLAYWRIGHT_PORT)。
+// 以前は BASE_URL が無いときに localhost:8000 を固定で使っていたので、手元では別の頁を見ていた。
 
 // Turnstile の偽物。本物の api.js (async defer) がいつ読まれても結果が変わらないように、
 // (1) page.route で本物の api.js をこの偽物を定義する script に差し替え、
@@ -29,7 +30,7 @@ async function stubTurnstile(page) {
 
 test.describe("Contact form", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(`${BASE_URL}/contact.html`, { waitUntil: "domcontentloaded" });
+    await page.goto("/contact.html", { waitUntil: "domcontentloaded" });
   });
 
   test("(a) has #inquiry-form", async ({ page }) => {
@@ -85,7 +86,7 @@ test.describe("Contact form", () => {
 test.describe("Contact form: 何で当社を知りましたか (任意)", () => {
   test.beforeEach(async ({ page }) => {
     await stubTurnstile(page);
-    await page.goto(`${BASE_URL}/contact.html`, { waitUntil: "domcontentloaded" });
+    await page.goto("/contact.html", { waitUntil: "domcontentloaded" });
   });
 
   test("(e) source select exists, is optional, and defaults to unselected", async ({ page }) => {

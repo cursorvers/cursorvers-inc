@@ -2,10 +2,12 @@
  * 本物のトップ (/) のヒーローにある検索の窓の試験。
  * locator を使わない方針 (page.evaluate / page.waitForFunction / page.route) は site-search.spec.js に合わせる。
  * 外へ出る通信 (127.0.0.1 と localhost 以外) は abort する。
+ * BASE_URL があるとき (deploy の smoke-test) は丸ごと skip する。本番向けは tests/top-smoke.spec.js。
  */
 const { test, expect } = require("@playwright/test");
 
 test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
+  test.skip(!!process.env.BASE_URL, "手元専用: 127.0.0.1 と localhost 以外の要求を止める作りなので、本番 (BASE_URL あり) では走らせない。本番向けの確かめは tests/top-smoke.spec.js");
   test.use({ serviceWorkers: "block" });
 
   async function blockExternal(page) {

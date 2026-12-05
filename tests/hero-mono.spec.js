@@ -10,7 +10,7 @@
  * 経緯:
  *   2026-10-08 に V5 から白黒の 3D 医療街区ヒーローへ刷新した。
  *   2026-10-11 に背景を 3D から波の動画 (自サイトの hero_v13_*.mp4。2026-10-11 に原本から 1920×1080 / 960×540 で作り直した) に替えた。3D は cursorvers.jp へ移した。
- *   2026-12-05 に背景を 4 本の動画 (hero_v14 と assets/video/hero-clip-*) の 8 秒ローテーションへ替えた (plan A: full-bleed video behind, centred content, white veil)。
+ *   2026-12-05 に背景を 4 本の動画 (hero_v14 と assets/video/hero-clip-*) のローテーションへ替えた (2026-12-05 T44: 動画ごとの尺 data-dwell で順に、頭から) (plan A: full-bleed video behind, centred content, white veil)。
  */
 const { test, expect } = require("@playwright/test");
 
@@ -169,26 +169,42 @@ test.describe("Hero (hero-mono) 構造への整流 section", () => {
     expect(state.beforeLoadAllHero).toBe(true);
   });
 
-  test("clips rotate every 8 seconds", async ({ page }) => {
+  test("clips rotate in order and each starts from its head", async ({ page }) => {
     test.setTimeout(45000);
     await page.goto("/", { waitUntil: "commit" });
-    // data-active が clip 0 から次へ進むのを待つ
+    // clip 0 から 1 へ進むのを待つ
     await page.waitForFunction(() => {
       const b = document.querySelector("#main .lp-hero__backdrop");
-      return b && b.getAttribute("data-active") !== "0";
+      return b && b.getAttribute("data-active") === "1";
     }, null, { timeout: 25000 });
 
     const state = await page.evaluate(() => {
-      const backdrop = document.querySelector("#main .lp-hero__backdrop");
       const active = document.querySelectorAll("#main .lp-hero__clip.is-active");
       return {
-        activeAttr: backdrop.getAttribute("data-active"),
         activeCount: active.length,
         activeClip: active.length === 1 ? active[0].getAttribute("data-clip") : null,
+        currentTime: active.length === 1 ? active[0].currentTime : null,
       };
     });
     expect(state.activeCount).toBe(1);
-    expect(state.activeClip).toBe(state.activeAttr);
+    expect(state.activeClip).toBe("1");
+    expect(state.currentTime).toBeLessThan(2.5);
+
+    await page.waitForFunction(() => {
+      const b = document.querySelector("#main .lp-hero__backdrop");
+      return b && b.getAttribute("data-active") === "2";
+    }, null, { timeout: 20000 });
+    const t2 = await page.evaluate(() => {
+      const active = document.querySelectorAll("#main .lp-hero__clip.is-active");
+      return active.length === 1 ? active[0].currentTime : null;
+    });
+    expect(t2).toBeLessThan(2.5);
+
+    // どの動画も loop しない (見えている間に頭へ戻らない)
+    const loops = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("#main .lp-hero__clip")).map((v) => v.loop)
+    );
+    for (const l of loops) expect(l).toBe(false);
   });
 
   test("pause button stops motion (WCAG 2.2.2)", async ({ page }) => {
@@ -214,7 +230,7 @@ test.describe("Hero (hero-mono) 構造への整流 section", () => {
     expect(paused.label).toBe("Play");
     expect(paused.videoPaused).toBe(true);
 
-    // ローテーションも止まる (8 秒より長く待っても data-active が変わらない)
+    // ローテーションも止まる (最も長い尺 8 秒より長く待っても data-active が変わらない)
     await page.waitForTimeout(9000);
     const activeAfter = await page.evaluate(() => document.querySelector("#main .lp-hero__backdrop").getAttribute("data-active"));
     expect(activeAfter).toBe(paused.activeAttr);
@@ -224,12 +240,36 @@ test.describe("Hero (hero-mono) 構造への整流 section", () => {
     await page.waitForFunction((prev) => document.querySelector("#main .lp-hero__backdrop").getAttribute("data-active") !== prev, activeAfter, { timeout: 15000 });
   });
 
+  test("a clip that fails to load is retried, then skipped", async ({ page }) => {
+    test.setTimeout(60000);
+    let aborts = 0;
+    await page.route("**/hero-clip-clouds-*.mp4", (route) => { aborts++; route.abort(); });
+    await page.addInitScript(() => {
+      window.__heroActiveLog = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        const b = document.querySelector("#main .lp-hero__backdrop");
+        if (!b) return;
+        new MutationObserver(() => {
+          window.__heroActiveLog.push(b.getAttribute("data-active"));
+        }).observe(b, { attributes: true, attributeFilter: ["data-active"] });
+      });
+    });
+    await page.goto("/");
+    await page.waitForFunction(() => {
+      const b = document.querySelector("#main .lp-hero__backdrop");
+      return b && b.getAttribute("data-active") === "2";
+    }, null, { timeout: 40000 });
+    const log = await page.evaluate(() => window.__heroActiveLog);
+    expect(log).not.toContain("1");
+    expect(aborts).toBeGreaterThanOrEqual(3); // 初回 + 2 回のやり直し
+  });
+
   test("reduced-motion keeps the video still and offers Play", async ({ page }) => {
     test.setTimeout(30000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/", { waitUntil: "commit" });
     await page.waitForFunction(() => document.readyState !== "loading");
-    // 8 秒のローテーション間隔より長く待って静止を確認
+    // 最も長い尺 (8 秒) より長く待って静止を確認
     await page.waitForTimeout(9500);
 
     const state = await page.evaluate(() => {
