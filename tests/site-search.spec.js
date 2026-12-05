@@ -3,6 +3,7 @@
  * 索引は本物 (assets/search/search-index.json)。本物の index.html は触らない。
  *
  * locator 回避の方針は hero-mono.spec.js に合わせ、page.evaluate / page.waitForFunction を主に使う。
+ * BASE_URL があるとき (deploy の smoke-test) は丸ごと skip する (試験用の頁が本番に無いため)。
  */
 const { test, expect } = require("@playwright/test");
 
@@ -67,6 +68,7 @@ async function readGuide(page) {
 }
 
 test.describe("検索の窓 (site-search)", () => {
+  test.skip(!!process.env.BASE_URL, "手元専用: 試験用の頁 tests/fixtures/site-search/ は本番に配らないので、BASE_URL があるときは走らせない");
   test.use({ serviceWorkers: "block" });
 
   test("初期化: combobox・listbox・live region の属性が付き、外へ何も送らない", async ({ page }) => {
