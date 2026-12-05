@@ -1,7 +1,8 @@
 /* ヒーロー (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びに替えた)。白地に黒文字、差し色 1 つ。CSS は #main の中だけに効く。
    2026-12-05b: 窓の一覧・案内の見た目 (site-search.css) は後で JS が読む。最初の画面で見える窓の箱・入力欄・送信の button・例の button の規則は、すべてこの file にある。
    2026-12-05c: 1200px 以上は左右 2 段。字の大きさと間を本番の値に戻した。例の札は 3 つに減らし、窓に入ったときだけ出す。
-   2026-12-05d: 動画を節の背景いっぱいに置き、文は 1 本の真ん中寄せ。白い膜をかぶせる。 */
+   2026-12-05d: 動画を節の背景いっぱいに置き、文は 1 本の真ん中寄せ。白い膜をかぶせる。
+   2026-12-05f: 1199px 以下の重なりと詰めを直した (末尾の規則)。 */
 #main.hero-mono {
   /* 変数 (参考の版の名前) */
   --c-bg: #FFFFFF;
@@ -587,4 +588,84 @@
   width: fit-content;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* 2026-12-05f (T43): スマホ・タブレットの重なりと詰めを直す。1200px 以上 (PC) には効かない */
+@media (max-width: 1199px) {
+  /* 一時停止はヒーローの右上 (枠の上端から 4px 下。header の下 11〜15px)。窓と例の札の段に重ならない */
+  #main .hero-mono__pause {
+    top: 4px;
+    bottom: auto;
+    right: 12px;
+    scroll-margin-top: calc(var(--hero-top) + 32px); /* Tab で着いたとき header の下に隠れない */
+  }
+  /* kicker の白い下地を濃く (図書館の場面で対比 4.5 以上) */
+  #main .hero-mono__kicker {
+    background-color: rgba(255, 255, 255, .90);
+    box-shadow: 0 0 24px 16px rgba(255, 255, 255, .90);
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  #main .hero-mono__pause {
+    right: 24px;
+  }
+  /* タブレットもヒーローを画面 1 枚の高さにし、中身を縦の真ん中に */
+  #main.hero-mono {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  #main .lp-hero__frame {
+    flex: 1 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* 主 button と link を本番の大きさに */
+  #main .hero-mono__primary {
+    font-size: 18px;
+    min-height: 64px;
+  }
+  #main .hero-mono__link {
+    font-size: 17px;
+  }
+}
+@media (max-width: 767px) {
+  /* 枠の上の余白を広げ、右上の一時停止と kicker の間を 16px あける */
+  #main .lp-hero__frame {
+    padding-top: 56px;
+  }
+  /* 見出しと副題の間を広げる。副題は 17px のまま、読点の所で 3 行に折る */
+  #main.hero-mono h1 {
+    margin-bottom: 40px;
+  }
+  /* 例の札の段は窓の箱の中に流す (重ねない)。ヒーローの下の節にはみ出さない */
+  #main .lp-hero__examples {
+    position: static;
+    margin-top: 8px;
+    padding: 12px 4px 4px;
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* 2026-12-05f (T43): 副題は読点までの句の中で折らず、句の境目の wbr でだけ折る (PC・タブレット・スマホで同じ考え)。
+   balance で行の長さをそろえ、最後の行に短い語だけを残さない。英文も同じ。
+   句は inline のまま (inline-block にすると副題が 1 つの字の塊に数えられず、LCP が見出しへ移る)。
+   句の中に wbr は置かない (Chrome は nowrap の中でも wbr で折る)。句が幅より長くなる 349px 以下では nowrap を外す */
+#main .hero-mono__phrase {
+  white-space: nowrap;
+}
+@media (max-width: 349px) {
+  #main .hero-mono__phrase {
+    white-space: normal;
+  }
+}
+#main .hero-mono__sub,
+#main .hero-mono__en {
+  text-wrap: balance;
 }
