@@ -3,8 +3,8 @@
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var INDEX_URL = '/assets/search/search-index.json?v=20261205c';
-  var CSS_URL = '/assets/search/site-search.css?v=20261205c';
+  var INDEX_URL = '/assets/search/search-index.json?v=20261205d';
+  var CSS_URL = '/assets/search/site-search.css?v=20261205d';
 
   /* 索引と site-search.css を、次のうち早い方で 1 回だけ読む:
      (a) 窓の中で focusin・pointerenter・touchstart・input が起きたとき、
@@ -80,16 +80,22 @@
     var input = field && field.querySelector('[data-cv-search-input]');
     if (!field || !ex) return;
 
-    var examples = [
-      '例: 記録の下書き',
-      '例: ベンダーの提案',
-      '例: AIの補助金',
-      '例: ガバナンス研修',
-      '例: 社会福祉法人',
-      '例: 導入実績'
+    var fallback = [
+      '記録の下書き',
+      'ベンダーの提案',
+      'AIの補助金',
+      'ガバナンス研修',
+      '社会福祉法人',
+      '導入実績'
     ];
-    var idx = 0;
-    ex.textContent = examples[0];
+    var config = window.CursorversSiteSearch && window.CursorversSiteSearch.config;
+    var examples = [
+      (config && Array.isArray(config.examples) && config.examples.length)
+        ? config.examples.map(function (e) { return e.q; })
+        : fallback
+    ];
+    var idx = Math.floor(Math.random() * examples.length);
+    ex.textContent = '例: ' + examples[idx];
     field.classList.add('has-example');
 
     var updateActive = function () {
@@ -114,10 +120,32 @@
       ex.classList.add('is-swapping');
       setTimeout(function () {
         idx = (idx + 1) % examples.length;
-        ex.textContent = examples[idx];
+        ex.textContent = '例: ' + examples[idx];
         ex.classList.remove('is-swapping');
       }, 300);
     }, 6000);
+  }
+
+  // 例の札を、一覧 (config.examples) から無作為に 3 つ (kind がすべて違うもの) に替える
+  function initChipSwap() {
+    var config = window.CursorversSiteSearch && window.CursorversSiteSearch.config;
+    var examples = config && Array.isArray(config.examples) ? config.examples : [];
+    var box = document.querySelector('#main .lp-hero__examples');
+    if (!box || examples.length < 3) return;
+    var chips = box.querySelectorAll('.lp-chip');
+    if (chips.length !== 3) return;
+    var pool = examples.slice();
+    var picked = [];
+    while (picked.length < 3 && pool.length) {
+      var i = Math.floor(Math.random() * pool.length);
+      var e = pool.splice(i, 1)[0];
+      if (picked.some(function (p) { return p.kind === e.kind; })) continue;
+      picked.push(e);
+    }
+    picked.forEach(function (e, n) {
+      chips[n].textContent = e.q;
+      chips[n].setAttribute('data-cv-search-query', e.q);
+    });
   }
 
   // スマホで、結果の panel の上端を画面の上から 76px の所へ
@@ -192,6 +220,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     initLazySearch();
     initHeroExamples();
+    initChipSwap();
     initExamplesPanel();
   });
 })();

@@ -28,6 +28,20 @@
       maxQuestionLength: 200,
       sourceCount: 4,
     },
+    examples: [
+      { q: "大田原正幸", kind: "人" },
+      { q: "GOV-Lead", kind: "研修" },
+      { q: "導入前のレビュー", kind: "サービス" },
+      { q: "GuideScope", kind: "道具" },
+      { q: "AWS Activate", kind: "お知らせ" },
+      { q: "学会での登壇", kind: "お知らせ" },
+      { q: "社会福祉法人", kind: "対象" },
+      { q: "ベンダーの提案", kind: "対象" },
+      { q: "記録の下書き", kind: "困りごと" },
+      { q: "電子カルテ", kind: "困りごと" },
+      { q: "補助金", kind: "資金" },
+      { q: "所在地", kind: "会社のこと" },
+    ],
   };
 
   /* ---------- 文字の正規化 ---------- */
@@ -113,6 +127,10 @@
         page: String(e.page || ""), body: String(e.body || ""), headings: headings, date: String(e.date || ""),
         external: !!(e.external && /^https?:/.test(String(e.url || ""))), sourceType: e.sourceType ? String(e.sourceType) : "",
         isPage: !/#/.test(String(e.url || "")),
+        entity: !!e.entity, kind: e.kind ? String(e.kind) : "",
+        links: (Array.isArray(e.links) ? e.links : []).map(function (l) { return { title: String((l && l.title) || ""), url: String((l && l.url) || ""), external: !!(l && l.external) }; }).filter(function (l) { return /^\/[^\/]/.test(l.url) || /^https:/.test(l.url); }),
+        namesC: (Array.isArray(e.names) ? e.names : []).map(compactText).filter(function (t) { return t.length >= 2; }),
+        wordsC: (Array.isArray(e.words) ? e.words : []).map(compactText).filter(function (t) { return t.length >= 2; }),
         titleC: compactText(e.title), summaryC: compactText(e.summary), bodyC: compactText(e.body),
         headingsC: headings.map(compactText).join("|"), order: i,
       };
@@ -123,6 +141,42 @@
     if (!field || !grams.length) return 0;
     var hit = grams.reduce(function (n, g) { return n + (field.indexOf(g) !== -1 ? 1 : 0); }, 0);
     return hit / grams.length;
+  }
+
+  /* ---------- 問いの末尾を外す・決まった語の札 ---------- */
+  var questionTails = ["ないといけませんか", "なければいけませんか", "できますか", "ありますか", "いますか", "ですか", "ますか", "について知りたい", "について教えて", "について", "を知りたい", "知りたい", "を教えてください", "を教えて", "教えて", "とは", "は"];
+  function stripQuestionTail(q) {
+    var original = String(q == null ? "" : q);
+    var text = original, prev, i, t;
+    do {
+      prev = text;
+      for (i = 0; i < questionTails.length; i += 1) {
+        t = questionTails[i];
+        if (text.length > t.length && text.slice(text.length - t.length) === t) { text = text.slice(0, text.length - t.length); break; }
+      }
+    } while (text !== prev);
+    return text.length >= 2 ? text : original;
+  }
+
+  function matchEntity(query, entries) {
+    var q = compactText(query);
+    var t = stripQuestionTail(q);
+    if (!q) return null;
+    var best = null, bestLen = 0;
+    (entries || []).forEach(function (e) {
+      if (!e.entity) return;
+      var len = 0;
+      (e.namesC || []).forEach(function (n) {
+        if (!n) return;
+        if (q.indexOf(n) !== -1) len = Math.max(len, n.length);
+        else if (q.length >= 3 && n.indexOf(q) === 0) len = Math.max(len, q.length);
+      });
+      (e.wordsC || []).forEach(function (w) {
+        if (w && (w === q || w === t)) len = Math.max(len, w.length);
+      });
+      if (len > bestLen) { bestLen = len; best = e; }
+    });
+    return best;
   }
 
   /* ---------- 採点 (題・見出しを重く) ---------- */
@@ -193,6 +247,21 @@
       if (covered) return;
       used.push(c); concepts.push([c]);
     });
+    var qParts = String(query).normalize("NFKC").match(/[一-鿿々ァ-ヶー]{2,}|[A-Za-z][A-Za-z0-9-]{2,}/g) || [];
+    qParts.map(compactText).forEach(function (c) {
+      if (c.length < 2 || broadTerms.indexOf(c) !== -1) return;
+      if (used.some(function (u) { return u.indexOf(c) !== -1 || c.indexOf(u) !== -1; })) return;
+      var inHeading = entries.some(function (e) {
+        if (e.entity) return false;
+        return e.titleC.indexOf(c) !== -1 || e.headingsC.indexOf(c) !== -1;
+      });
+      var inText = entries.some(function (e) {
+        if (e.entity) return false;
+        return e.summaryC.indexOf(c) !== -1 || e.bodyC.indexOf(c) !== -1;
+      });
+      if (!inHeading && !(inText && c.length >= 3)) return;
+      used.push(c); concepts.push([c]);
+    });
     return concepts;
   }
 
@@ -200,9 +269,9 @@
     var score;
     if (concepts.length) score = scoreEntry(e, query, concepts);
     else {
-      var g = unique(bigrams(q));
+      var g = unique(bigrams(stripQuestionTail(q)));
       var cov = Math.max(coverage(e.titleC, g) * W.title, coverage(e.headingsC, g) * W.heading, coverage(e.summaryC, g) * W.summary);
-      score = cov >= W.heading && (Math.max(coverage(e.titleC, g), coverage(e.headingsC, g), coverage(e.summaryC, g)) >= 0.8) ? cov : 0;
+      score = cov >= W.summary && (Math.max(coverage(e.titleC, g), coverage(e.headingsC, g), coverage(e.summaryC, g)) >= 0.8) ? cov : 0;
     }
     preferGroups.forEach(function (g) {
       if (e.url === g.url && g.terms.some(function (t) { return hasTerm(q, t); })) score += W.prefer;
@@ -228,7 +297,7 @@
     var concepts = extractConcepts(query, entries);
     var max = typeof limit === "number" ? limit : CV_SEARCH_CONFIG.maxResults;
     var q = compactText(query);
-    var results = entries.map(function (e) {
+    var results = entries.filter(function (e) { return !e.entity; }).map(function (e) {
       return { id: e.id, title: e.title, summary: e.summary, url: e.url, score: scoreOf(e, query, concepts, q), order: e.order, date: e.date, external: e.external, sourceType: e.sourceType };
     }).filter(function (r) { return r.score >= CV_SEARCH_CONFIG.minScore; })
       .sort(function (a, b) {
@@ -274,7 +343,7 @@
   }
   function nearestEntries(ctx) {
     var entries = (ctx && ctx.entries) || [];
-    return entries.filter(function (e) { return !e.external; })
+    return entries.filter(function (e) { return !e.external && !e.entity; })
       .map(function (e) {
         var concepts = extractConcepts((ctx && ctx._lastQuery) || "", entries);
         return { entry: e, score: scoreOf(e, ctx._lastQuery || "", concepts, compactText(ctx._lastQuery || "")) };
@@ -285,17 +354,27 @@
       .map(function (x) { return { title: x.entry.title, url: x.entry.url }; });
   }
 
+  function blocksPersonalInfo(query, ctx) {
+    if (!looksLikePersonalInfo(query)) return false;
+    if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(query)) return true;
+    if (/(\+81|0)\d[\d\-\s]{8,14}\d/.test(query)) return true;
+    var bare = String(query).replace(/([一-鿿]{2,4})(様|さん|氏|先生)/g, "$1");
+    var entity = matchEntity(bare, (ctx && ctx.entries) || []);
+    return !(entity && entity.kind === "人");
+  }
+
   /** 問いを in_scope / unrelated / not_found に分ける。 */
   function classifyQuery(query, ctx) {
     var q = compactText(query);
     var results = search(query, CV_SEARCH_CONFIG.maxResults, ctx);
     var medical = isMedicalAdviceQuery(query);
     var concepts = extractConcepts(query, (ctx && ctx.entries) || []);
+    var entity = medical ? null : matchEntity(query, (ctx && ctx.entries) || []);
     var unrelated = false;
     if (medical) unrelated = true;
     else if (isBroadOnly(concepts, q)) unrelated = true;
     else if (isGeneralTopic(q)) unrelated = true;
-    var kind = unrelated ? "unrelated" : (results.length ? "in_scope" : "not_found");
+    var kind = unrelated ? "unrelated" : ((results.length || entity) ? "in_scope" : "not_found");
     var nearest = [];
     if (kind !== "in_scope") {
       if (medical) nearest = [{ title: "事業内容", url: "/#paths" }];
@@ -306,7 +385,10 @@
         if (ctx) delete ctx._lastQuery;
       }
     }
-    return { kind: kind, results: kind === "in_scope" ? results : [], nearest: nearest };
+    return {
+      kind: kind, results: kind === "in_scope" ? results : [], nearest: nearest,
+      entity: entity ? { id: entity.id, kind: entity.kind, title: entity.title, url: entity.url, summary: entity.summary, links: entity.links } : null,
+    };
   }
 
   /* ---------- 追加の回答の層 (切り替えは中継の側だけ) ---------- */
@@ -337,7 +419,7 @@
     var cfg = CV_SEARCH_CONFIG.aiLayer;
     if (ctx.layerState !== "enabled") return Promise.resolve(null);
     if (!question || question.length < 2 || question.length > cfg.maxQuestionLength) return Promise.resolve({ status: "refused", reason: "too_long", answer: null, sources: [] });
-    if (looksLikePersonalInfo(question)) return Promise.resolve({ status: "refused", reason: "personal_info", answer: null, sources: [] });
+    if (blocksPersonalInfo(question, ctx)) return Promise.resolve({ status: "refused", reason: "personal_info", answer: null, sources: [] });
     if (isMedicalAdviceQuery(question)) return Promise.resolve({ status: "refused", reason: "medical", answer: null, sources: [] });
     var controller = typeof window.AbortController === "function" ? new window.AbortController() : null;
     var timer = window.setTimeout(function () { if (controller) controller.abort(); }, cfg.timeoutMs);
@@ -397,6 +479,29 @@
     region.appendChild(ul);
     announce(ctx, "公開ページからのまとめが出ました");
   }
+  function renderEntity(ctx, entity) {
+    var region = ctx.entityEl;
+    if (!region) return;
+    clearChildren(region);
+    if (!entity) { region.hidden = true; return; }
+    region.hidden = false;
+    region.setAttribute("aria-label", entity.title + " のまとめ");
+    region.appendChild(el("p", { class: "cv-search__entity-kind" }, entity.kind));
+    var h = el("h3", { class: "cv-search__entity-title" });
+    h.appendChild(el("a", { href: entity.url }, entity.title));
+    region.appendChild(h);
+    region.appendChild(el("p", { class: "cv-search__entity-summary" }, entity.summary));
+    var ul = el("ul", { class: "cv-search__entity-links" });
+    (entity.links || []).forEach(function (l) {
+      var attrs = { href: l.url };
+      if (l.external) { attrs.target = "_blank"; attrs.rel = "noopener noreferrer"; }
+      var li = el("li");
+      li.appendChild(el("a", attrs, l.title || l.url));
+      ul.appendChild(li);
+    });
+    region.appendChild(ul);
+    region.appendChild(el("p", { class: "cv-search__source" }, "出どころ: cursorvers.com" + String(entity.url || "").split("#")[0]));
+  }
   function renderResults(ctx, results) {
     clearChildren(ctx.listEl);
     results.forEach(function (r, i) {
@@ -447,12 +552,16 @@
     ctx.activeIndex = -1;
     if (state !== "closed" && query) {
       var c = classifyQuery(query, ctx);
+      renderEntity(ctx, c.entity);
       renderResults(ctx, c.results);
       ctx.noEl.hidden = c.kind === "in_scope";
       if (c.kind !== "in_scope") renderGuide(ctx, c.kind, c.nearest, null);
+      else if (c.entity && !c.results.length) { ctx.countEl.textContent = ""; announce(ctx, c.entity.title + " のまとめ"); }
+      else if (c.entity) announce(ctx, c.entity.title + " のまとめと、公開ページから " + c.results.length + " 件");
       else if (c.results.length) announce(ctx, countAnnouncement(c.results.length));
       ctx.panelEl.classList.toggle("is-open", !prefersReducedMotion());
     }
+    if (state === "closed") renderEntity(ctx, null);
   }
   function moveActive(ctx, delta) {
     var items = ctx.listEl.querySelectorAll('[role="option"]');
@@ -470,7 +579,7 @@
     var query = ctx.inputEl.value.replace(/\s+/g, " ").trim();
     if (!query) { setState(ctx, "closed", ""); return; }
     setState(ctx, "answer", query);
-    if (looksLikePersonalInfo(query)) {
+    if (blocksPersonalInfo(query, ctx)) {
       clearChildren(ctx.listEl); ctx.results = [];
       ctx.noEl.hidden = false;
       renderGuide(ctx, "unrelated", null, "お名前や連絡先は入れないでください");
@@ -482,6 +591,10 @@
       return;
     }
     var ids = ctx.results.filter(function (r) { return !r.external; }).map(function (r) { return r.id; });
+    if (!ids.length) {
+      ctx.aiEl.hidden = true;
+      return;
+    }
     ctx.aiEl.hidden = false; ctx.aiEl.setAttribute("aria-busy", "true");
     clearChildren(ctx.aiEl);
     ctx.aiEl.appendChild(el("p", { class: "cv-ai-answer__loading" }, "回答を準備しています"));
@@ -530,6 +643,10 @@
       layerState: "unknown", indexVersion: index.version || null,
     };
     ["countEl", "liveEl", "noEl", "aiEl"].forEach(function (k) { if (!ctx[k]) ctx[k] = document.createElement(k === "countEl" || k === "liveEl" ? "span" : "div"); });
+    ctx.entityEl = scope.querySelector("[data-cv-search-entity]");
+    if (!ctx.entityEl) ctx.entityEl = el("section", { class: "cv-search__entity", "data-cv-search-entity": "" });
+    ctx.entityEl.hidden = true;
+    panelEl.insertBefore(ctx.entityEl, panelEl.firstChild);
     if (!inputEl.id) inputEl.id = ctx.baseId;
     if (!listEl.id) listEl.id = ctx.baseId + "-listbox";
     inputEl.setAttribute("role", "combobox"); inputEl.setAttribute("aria-autocomplete", "list"); inputEl.setAttribute("aria-expanded", "false");
@@ -566,9 +683,9 @@
   }
 
   window.CursorversSiteSearch = {
-    config: CV_SEARCH_CONFIG, init: init, search: search, classifyQuery: classifyQuery, extractConcepts: extractConcepts, prepareEntries: prepareEntries,
+    config: CV_SEARCH_CONFIG, init: init, search: search, classifyQuery: classifyQuery, extractConcepts: extractConcepts, prepareEntries: prepareEntries, matchEntity: matchEntity, stripQuestionTail: stripQuestionTail,
     normalizeText: normalizeText, compactText: compactText, isMedicalAdviceQuery: isMedicalAdviceQuery, looksLikePersonalInfo: looksLikePersonalInfo,
-    normalizeAiResponse: normalizeAiResponse,
+    normalizeAiResponse: normalizeAiResponse, blocksPersonalInfo: blocksPersonalInfo,
   };
   if (typeof document !== "undefined" && document) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { init(); });

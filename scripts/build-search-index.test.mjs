@@ -10,11 +10,38 @@ import {
   selectPublicPages, parsePage, toEntries, summarize, disambiguateTitles,
   normalizeExternalUrl, matchRule, collectExternalLinks, selectExternalLinks, buildSourcesMarkdown, build,
   EXCLUDED_DIRS, MAX_INDEX_BYTES, SOURCE_TYPES, RULES_FILE,
+  readEntities, pageEvidenceText, buildEntityEntries,
+  ENTITIES_FILE, ENTITY_KINDS, MAX_ENTITY_SUMMARY, MAX_ENTITY_LINKS,
 } from './build-search-index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX_FILE = path.join(ROOT, 'assets/search/search-index.json');
 const SCRIPT = path.join(ROOT, 'scripts/build-search-index.mjs');
+
+/** 決まった語の項目の小さな見本。pages は parsePage を小さな HTML 2 つに当てた Map、entries は手で 3 つ。 */
+function samplePagesMap() {
+  const htmlA = `<html><head><title>代表の字 | Cursorvers</title><meta name="description" content="代表の説明。"></head><body><main><h1>代表の字</h1><p>大田原正幸は Founder である。</p></main></body></html>`;
+  const htmlB = `<html><head><title>受賞 | Cursorvers</title></head><body><main><h1>受賞</h1><p>受賞の知らせ。</p></main></body></html>`;
+  const origin = 'https://cursorvers.com';
+  return new Map([
+    ['message.html', parsePage('message.html', htmlA, { origin })],
+    ['news/2026-10-04-jsmsp-3rd-excellence-award.html', parsePage('news/2026-10-04-jsmsp-3rd-excellence-award.html', htmlB, { origin })],
+  ]);
+}
+const sampleEntries = [
+  { id: 'message', title: '代表の字', page: 'message.html', url: '/message.html', summary: '代表の説明。', headings: [], body: '大田原正幸は Founder である。' },
+  { id: 'news-award', title: '受賞', page: 'news/2026-10-04-jsmsp-3rd-excellence-award.html', url: '/news/2026-10-04-jsmsp-3rd-excellence-award.html', summary: '受賞の知らせ。', headings: ['お知らせ'], date: '2026-10-04' },
+  { id: 'ext-0123456789', title: '外の資料', page: 'message.html', url: 'https://ext.example/doc', summary: '資料・ext.example', headings: ['資料'], external: true },
+];
+function baseEntity() {
+  return {
+    id: 'otawara-masayuki', kind: '人', title: '大田原正幸',
+    names: ['大田原正幸', '大田原'], words: ['Founder'],
+    summary: 'Founder の紹介です。',
+    evidence: [{ page: 'message.html', text: '大田原正幸は' }],
+    links: ['/message.html', 'https://ext.example/doc'],
+  };
+}
 
 function trackedHtml() {
   return execFileSync('git', ['ls-files', '-z', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
@@ -210,11 +237,82 @@ test('生成済みの索引は公開頁を全部持ち、commit した物と同�
       assert.ok(e.url.startsWith('https://'), `外の項目の URL: ${e.url}`);
       assert.ok(e.title.length > 0);
     } else {
-      assert.ok(e.url.startsWith('/'), `URL は root からの path: ${e.url}`);
+      assert.ok(e.url.startsWith('/'), `URL は root からの path (自社の頁と決まった語の項目): ${e.url}`);
     }
   }
   assert.ok(index.entries.some((e) => e.page === 'index.html' && e.url === '/'));
   assert.ok(index.entries.some((e) => e.url === '/contact.html'));
+});
+
+test('決まった語の項目: 正しい項目が通り、link の題は索引の項目から取る', () => {
+  const { entries, records, errors } = buildEntityEntries([baseEntity()], { pages: samplePagesMap(), entries: sampleEntries });
+  assert.deepEqual(errors, []);
+  assert.equal(entries.length, 1);
+  const e = entries[0];
+  assert.equal(e.id, 'entity-otawara-masayuki');
+  assert.equal(e.entity, true);
+  assert.equal(e.kind, '人');
+  assert.equal(e.title, '大田原正幸');
+  assert.equal(e.url, '/message.html');
+  assert.ok(!('page' in e), 'page は無い');
+  assert.equal(e.summary, 'Founder の紹介です。');
+  assert.deepEqual(e.names, ['大田原正幸', '大田原']);
+  assert.deepEqual(e.words, ['Founder']);
+  assert.ok(!('headings' in e), 'headings は無い');
+  assert.deepEqual(e.links, [
+    { title: '代表の字', url: '/message.html' },
+    { title: '外の資料', url: 'https://ext.example/doc', external: true },
+  ]);
+  assert.equal(records.length, 1);
+  assert.deepEqual(records[0].sources, ['message.html']);
+  assert.deepEqual(records[0].links, ['/message.html', 'https://ext.example/doc']);
+});
+
+test('決まった語の項目: evidence と links の確かめに落ちると errors に入る', () => {
+  const run = (ent) => buildEntityEntries([ent], { pages: samplePagesMap(), entries: sampleEntries }).errors;
+  const noText = baseEntity(); noText.evidence = [{ page: 'message.html', text: '頁に無い字' }];
+  assert.match(run(noText).join('\n'), /evidence の字が頁に無い/);
+  const noPage = baseEntity(); noPage.evidence = [{ page: 'missing.html', text: '大田原正幸は' }];
+  assert.match(run(noPage).join('\n'), /evidence の頁が無い/);
+  const noUrl = baseEntity(); noUrl.links = ['/missing.html', '/message.html'];
+  assert.match(run(noUrl).join('\n'), /link が索引の項目に無い/);
+  const extFirst = baseEntity(); extFirst.links = ['https://ext.example/doc', '/message.html'];
+  assert.match(run(extFirst).join('\n'), /先頭の link/);
+  const many = baseEntity(); many.links = ['/message.html', 'https://ext.example/doc'].concat(Array.from({ length: 6 }, (_, i) => `/x${i}.html`));
+  assert.match(run(many).join('\n'), /links が 8 個/);
+});
+
+test('決まった語の項目: id・kind・summary の確かめに落ちると errors に入る', () => {
+  const run = (ent) => buildEntityEntries([ent], { pages: samplePagesMap(), entries: sampleEntries }).errors;
+  const dupErrors = buildEntityEntries([baseEntity(), baseEntity()], { pages: samplePagesMap(), entries: sampleEntries }).errors;
+  assert.match(dupErrors.join('\n'), /id がほかの項目と重なる/);
+  const kind = baseEntity(); kind.kind = '未知';
+  assert.match(run(kind).join('\n'), /kind が一覧に無い/);
+  const summary = baseEntity(); summary.summary = 'あ'.repeat(MAX_ENTITY_SUMMARY + 1);
+  assert.match(run(summary).join('\n'), /summary が 120 字を超える/);
+});
+
+test('本物: search-entities.json の項目が全部、今の頁と項目で通る', () => {
+  const data = readEntities(ROOT);
+  assert.ok(Array.isArray(data.entities));
+  const out = build({ write: () => {} });
+  assert.ok(!out.entityErrors, (out.entityErrors || []).join('\n'));
+  assert.equal(out.skipped, false);
+});
+
+test('生成済みの索引に決まった語の項目がある', () => {
+  const index = JSON.parse(readFileSync(INDEX_FILE, 'utf8'));
+  const ents = index.entries.filter((e) => e.entity === true);
+  assert.ok(ents.length > 0, 'entity の項目はある');
+  const o = index.entries.find((e) => e.id === 'entity-otawara-masayuki');
+  assert.ok(o, 'entity-otawara-masayuki はある');
+  assert.equal(o.url, '/message.html');
+  assert.ok(o.names.includes('大田原'), 'names に「大田原」');
+  assert.ok(!o.words.includes('代表'), 'words に「代表」は無い');
+  const urls = new Set(index.entries.map((e) => e.url));
+  for (const e of ents) {
+    for (const l of e.links) assert.ok(urls.has(l.url), `link は索引のほかの項目の url に一致する: ${l.url}`);
+  }
 });
 
 test('生成済みの索引の byte 数が上限以下', () => {
@@ -225,7 +323,7 @@ test('生成済みの索引の byte 数が上限以下', () => {
 test('お知らせの項目に body が無く、news/ の節の項目が無い', () => {
   const index = JSON.parse(readFileSync(INDEX_FILE, 'utf8'));
   for (const e of index.entries) {
-    if (e.page.startsWith('news/')) {
+    if ((e.page || '').startsWith('news/')) {
       assert.ok(!('body' in e), `body は無い: ${e.id}`);
       assert.ok(!e.url.includes('#'), `節の項目は無い: ${e.id}`);
     }

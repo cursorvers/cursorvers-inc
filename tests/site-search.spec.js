@@ -328,6 +328,91 @@ test.describe("検索の窓 (site-search)", () => {
     expect(asked).toEqual([]);
   });
 
+  test("大田原正幸の語で札が出る (題・最初の link・link の数)", async ({ page }) => {
+    await openFixture(page);
+    for (const q of ["大田原正幸", "大田原", "おおたわら", "Otawara", "Masayuki Otawara", "Founder", "創業者"]) {
+      await typeAndWait(page, q);
+      const state = await page.evaluate(() => {
+        const panel = document.querySelector("[data-cv-search-panel]");
+        const region = document.querySelector("[data-cv-search-entity]");
+        const links = Array.from(region.querySelectorAll(".cv-search__entity-links a"));
+        return {
+          hidden: region.hidden,
+          first: panel.firstElementChild === region,
+          title: region.querySelector(".cv-search__entity-title").textContent,
+          firstLink: links.length ? links[0].getAttribute("href") : null,
+          linkCount: links.length,
+        };
+      });
+      expect(state.hidden, `問い: ${q}`).toBe(false);
+      expect(state.first, `問い: ${q}`).toBe(true);
+      expect(state.title, `問い: ${q}`).toBe("大田原正幸");
+      expect(state.firstLink, `問い: ${q}`).toBe("/message.html");
+      expect(state.linkCount, `問い: ${q}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("search-entities.json の各項目の語で、札の題がその項目の title", async ({ page }) => {
+    const entities = require("../scripts/search-entities.json").entities;
+    await openFixture(page);
+    for (const e of entities) {
+      const q = (e.names && e.names[0]) || (e.words && e.words[0]);
+      await typeAndWait(page, q);
+      await page.waitForFunction(
+        (title) => {
+          const region = document.querySelector("[data-cv-search-entity]");
+          return !region.hidden && region.querySelector(".cv-search__entity-title").textContent === title;
+        },
+        e.title,
+        { timeout: 5000 }
+      );
+      const title = await page.evaluate(() => {
+        const region = document.querySelector("[data-cv-search-entity]");
+        return region.hidden ? null : region.querySelector(".cv-search__entity-title").textContent;
+      });
+      expect(title, `項目: ${e.id}`).toBe(e.title);
+    }
+  });
+
+  test("「大田原さん」を送信すると札が出て、個人情報の案内は出ない", async ({ page }) => {
+    await openFixture(page);
+    await submitQuery(page, "大田原さん");
+    const state = await page.evaluate(() => {
+      const region = document.querySelector("[data-cv-search-entity]");
+      const no = document.querySelector("[data-cv-search-no]");
+      return {
+        entityHidden: region.hidden,
+        title: region.querySelector(".cv-search__entity-title").textContent,
+        guideText: no.textContent,
+      };
+    });
+    expect(state.entityHidden).toBe(false);
+    expect(state.title).toBe("大田原正幸");
+    expect(state.guideText).not.toContain("お名前や連絡先は入れないでください");
+  });
+
+  test("取りこぼしの 3 問を送信すると一覧が 1 件以上", async ({ page }) => {
+    await openFixture(page);
+    for (const q of ["今の電子カルテを替えないといけませんか", "学会で話す予定はありますか", "申し込んだ後のキャンセルはできますか"]) {
+      await submitQuery(page, q);
+      const n = await page.evaluate(() => document.querySelectorAll('[data-cv-search-list] [role="option"]').length);
+      expect(n, `問い: ${q}`).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test("「取引銀行はどこですか」を送信すると一覧 0 件で案内が出て、札は hidden", async ({ page }) => {
+    await openFixture(page);
+    await submitQuery(page, "取引銀行はどこですか");
+    const state = await page.evaluate(() => ({
+      count: document.querySelectorAll('[data-cv-search-list] [role="option"]').length,
+      guideHidden: document.querySelector("[data-cv-search-no]").hidden,
+      entityHidden: document.querySelector("[data-cv-search-entity]").hidden,
+    }));
+    expect(state.count).toBe(0);
+    expect(state.guideHidden).toBe(false);
+    expect(state.entityHidden).toBe(true);
+  });
+
   test("prefers-reduced-motion では開く動きの class を付けない", async ({ browser }) => {
     const reduce = await browser.newContext({ reducedMotion: "reduce" });
     const noPref = await browser.newContext({ reducedMotion: "no-preference" });

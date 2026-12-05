@@ -108,19 +108,40 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     expect(bottoms.primary).toBeLessThan(900);
   });
 
-  test("例の button「補助金」を押すと /subsidy.html を含む結果が出る", async ({ page }) => {
+  test("1 つ目の例の button を押すと一覧が 1 件以上出る", async ({ page }) => {
     await openTop(page);
+    const q = await page.evaluate(() => {
+      const btn = document.querySelector("#main .lp-chip[data-cv-search-query]");
+      return btn.getAttribute("data-cv-search-query");
+    });
     await page.evaluate(() => {
-      const btn = document.querySelector('#main [data-cv-search-query][data-cv-search-query="補助金"]');
+      const btn = document.querySelector("#main .lp-chip[data-cv-search-query]");
       btn.click();
     });
     await page.waitForFunction(() => {
       const panel = document.querySelector("#main [data-cv-search-panel]");
-      return panel && !panel.hidden && document.querySelectorAll('#main [data-cv-search-list] [role="option"]').length > 0;
+      return panel && !panel.hidden && document.querySelectorAll('#main [data-cv-search-list] [role="option"]').length >= 1;
     }, { timeout: 5000 });
     const results = await readResults(page);
-    const top = results.slice(0, 3).map((r) => r.href);
-    expect(top.some((href) => /\/subsidy\.html/.test(href)), `上位 3 件: ${JSON.stringify(top)}`).toBe(true);
+    expect(results.length, `問い: ${q}`).toBeGreaterThanOrEqual(1);
+  });
+
+  test("頁を開くと #main .lp-chip は 3 つで、どの data-cv-search-query も examples の q に当たり kind がすべて違う", async ({ page }) => {
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => typeof window.CursorversSiteSearch !== "undefined");
+    const state = await page.evaluate(() => {
+      const chips = Array.from(document.querySelectorAll("#main .lp-chip")).map((b) => b.getAttribute("data-cv-search-query"));
+      const examples = window.CursorversSiteSearch.config.examples;
+      const kinds = chips.map((q) => {
+        const ex = examples.find((e) => e.q === q);
+        return ex ? ex.kind : null;
+      });
+      return { chips, kinds };
+    });
+    expect(state.chips.length).toBe(3);
+    expect(state.kinds.every((k) => k !== null), `examples に無い問い: ${JSON.stringify(state.chips)}`).toBe(true);
+    expect(new Set(state.kinds).size, `kind: ${JSON.stringify(state.kinds)}`).toBe(3);
   });
 
   test("関係しない問いを送信すると一覧は 0 件で案内とお問い合わせの link が出る", async ({ page }) => {

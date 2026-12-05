@@ -21,6 +21,10 @@ export const EXCLUDED_DIRS = ['_site', '_site2', '_workspace', 'drafts', 'hero-p
 export const EXCLUDED_FILES = new Set(['404.html']);
 export const SOURCE_TYPES = ['自社の頁', '資料', '公式の登録', '公式の発表'];
 export const NO_RULE_REASON = '規則に無い (当社に関する一次情報と確かめていない)';
+export const ENTITIES_FILE = 'scripts/search-entities.json';
+export const ENTITY_KINDS = ['人', '会社', '研修', 'サービス', '道具', '採択', '受賞', '登録', '協業先'];
+export const MAX_ENTITY_SUMMARY = 120;
+export const MAX_ENTITY_LINKS = 7;
 
 function decodeEntities(text) {
   return text
@@ -216,6 +220,19 @@ export function readRules(root) {
   try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return { externalSources: [] }; }
 }
 
+/** 決まった語の項目 (scripts/search-entities.json) を読む。
+ *  file が無ければ空。JSON が壊れていたら throw (黙って空にしない)。 */
+export function readEntities(root, file = ENTITIES_FILE) {
+  const p = path.join(root, file);
+  if (!existsSync(p)) return { entities: [] };
+  return JSON.parse(readFileSync(p, 'utf8'));
+}
+
+/** parsePage の結果から、題・説明・h1・見出しの字 (text と sectionText)・本文をつないだ字を返す。 */
+export function pageEvidenceText(page) {
+  return [page.title, page.description, ...page.h1, ...page.headings.flatMap((h) => [h.text, h.sectionText]), page.body].join('');
+}
+
 /** URL に当たる規則のうち、prefix が最も長いものを返す。当たらなければ null。 */
 export function matchRule(url, rules) {
   let best = null;
@@ -269,8 +286,67 @@ export function selectExternalLinks(links, rules) {
   return out;
 }
 
+/** 決まった語の項目を確かめて、索引の項目を作る。
+ *  確かめに落ちても止めず、errors に「<id>: <理由>」を全部集める。
+ *  pages は file 名 -> parsePage の結果 の Map。entries はそれまでに作った索引の項目。 */
+export function buildEntityEntries(entities, { pages, entries }) {
+  const out = []; const records = []; const errors = [];
+  const strip = (s) => String(s == null ? '' : s).replace(/\s+/g, '');
+  const byUrl = new Map(entries.map((e) => [e.url, e]));
+  const usedIds = new Set(entries.map((e) => e.id));
+  const usedRawIds = new Set();
+  for (const ent of entities || []) {
+    const id = ent && typeof ent.id === 'string' ? ent.id : String(ent && ent.id);
+    const before = errors.length;
+    const bad = (reason) => errors.push(`${id}: ${reason}`);
+    if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) bad('id が /^[a-z0-9-]+$/ に合わない');
+    if (usedIds.has(`entity-${id}`) || usedRawIds.has(id)) bad('id がほかの項目と重なる');
+    if (!ENTITY_KINDS.includes(ent.kind)) bad(`kind が一覧に無い (${ent.kind})`);
+    if (!ent.title) bad('title が空');
+    const names = Array.isArray(ent.names) ? ent.names : null;
+    const words = Array.isArray(ent.words) ? ent.words : null;
+    const allWords = names && words ? [...names, ...words] : [];
+    if (!names || !words || !allWords.every((w) => typeof w === 'string')) bad('names/words が文字列の配列でない');
+    if (allWords.length < 1) bad('語が 1 語も無い');
+    for (const w of allWords) {
+      if (typeof w === 'string' && w.replace(/[\s\p{P}\p{S}]/gu, '').length < 2) bad(`語が短い (${w})`);
+    }
+    const summary = ent.summary;
+    if (!summary) bad('summary が空');
+    else if ([...summary].length > MAX_ENTITY_SUMMARY) bad(`summary が ${MAX_ENTITY_SUMMARY} 字を超える`);
+    const evidence = Array.isArray(ent.evidence) ? ent.evidence : [];
+    if (evidence.length < 1) bad('evidence が 1 つも無い');
+    for (const ev of evidence) {
+      const page = ev && pages.get(ev.page);
+      if (!page) { bad(`evidence の頁が無い (${ev && ev.page})`); continue; }
+      if (!strip(pageEvidenceText(page)).includes(strip(ev.text))) bad(`evidence の字が頁に無い (${ev.page})`);
+    }
+    const links = Array.isArray(ent.links) ? ent.links : [];
+    if (links.length < 1) bad('links が 1 個も無い');
+    if (links.length > MAX_ENTITY_LINKS) bad(`links が ${links.length} 個 (上限 ${MAX_ENTITY_LINKS})`);
+    if (new Set(links).size !== links.length) bad('links が重なる');
+    if (links.length && (typeof links[0] !== 'string' || !links[0].startsWith('/'))) bad('先頭の link が自社の頁 (/ で始まる) でない');
+    for (const u of links) {
+      if (typeof u !== 'string' || !byUrl.has(u)) bad(`link が索引の項目に無い (${u})`);
+    }
+    if (errors.length > before) continue;
+    usedIds.add(`entity-${id}`);
+    usedRawIds.add(id);
+    out.push({
+      id: `entity-${id}`, entity: true, kind: ent.kind, title: ent.title,
+      url: links[0], summary, names, words,
+      links: links.map((u) => {
+        const t = byUrl.get(u);
+        return { title: t.title, url: u, ...(t.external ? { external: true } : {}) };
+      }),
+    });
+    records.push({ id, kind: ent.kind, title: ent.title, sources: [...new Set(evidence.map((ev) => ev.page))], links });
+  }
+  return { entries: out, records, errors };
+}
+
 /** 一次情報の一覧 (markdown) を作る。 */
-export function buildSourcesMarkdown({ date, bytes, entryCount, pages, excluded, external }) {
+export function buildSourcesMarkdown({ date, bytes, entryCount, pages, excluded, external, entities = [] }) {
   const lines = [];
   lines.push(`作った日: ${date}`);
   lines.push(`索引の大きさ: ${bytes} byte`);
@@ -299,17 +375,25 @@ export function buildSourcesMarkdown({ date, bytes, entryCount, pages, excluded,
   for (const x of external) {
     lines.push(`| ${x.title} | ${x.type} | ${x.url} | ${x.include ? '入れた' : '入れない'} | ${x.reason} |`);
   }
+  lines.push('');
+  lines.push('## 決まった語の項目');
+  lines.push('| 語 | 種類 | 出どころの頁 | link |');
+  lines.push('| --- | --- | --- | --- |');
+  for (const ent of entities) {
+    lines.push(`| ${ent.title} | ${ent.kind} | ${ent.sources.join('、')} | ${ent.links.join(' ')} |`);
+  }
   return lines.join('\n') + '\n';
 }
 
-export function build({ root = ROOT, output = DEFAULT_OUTPUT, version, maxBytes = MAX_INDEX_BYTES, write, rulesPath } = {}) {
+export function build({ root = ROOT, output = DEFAULT_OUTPUT, version, maxBytes = MAX_INDEX_BYTES, write, rulesPath, entitiesPath } = {}) {
   const sitemap = readSitemap(root);
   const tracked = listTrackedHtml(root);
   const { included, excluded, notInSitemap } = selectPublicPages(root, { tracked, sitemap });
   const origin = sitemap && sitemap.origins[0] ? sitemap.origins[0] : '';
-  let entries = []; const pages = [];
+  let entries = []; const pages = []; const pagesMap = new Map();
   for (const { file, html } of included) {
     const page = parsePage(file, html, { origin });
+    pagesMap.set(file, page);
     pages.push({ file: page.file, title: page.title, urlPath: page.urlPath });
     entries = entries.concat(toEntries(page));
   }
@@ -319,6 +403,10 @@ export function build({ root = ROOT, output = DEFAULT_OUTPUT, version, maxBytes 
   if (existsSync(rulesFile)) { try { rules = JSON.parse(readFileSync(rulesFile, 'utf8')); } catch { rules = { externalSources: [] }; } }
   const external = selectExternalLinks(collectExternalLinks(included), rules.externalSources);
   entries = entries.concat(external.filter((x) => x.entry).map((x) => x.entry));
+  const entityData = readEntities(root, entitiesPath || ENTITIES_FILE);
+  const entityResult = buildEntityEntries(entityData.entities, { pages: pagesMap, entries });
+  const entityErrors = entityResult.errors;
+  entries = entries.concat(entityResult.entries);
   const index = {
     version: version || new Date().toISOString().slice(0, 10), origin,
     generatedFrom: 'scripts/build-search-index.mjs',
@@ -329,9 +417,13 @@ export function build({ root = ROOT, output = DEFAULT_OUTPUT, version, maxBytes 
   const bytes = Buffer.byteLength(json);
   const outPath = path.isAbsolute(output) ? output : path.join(root, output);
   const writer = write || writeFileSync;
-  const skipped = bytes > maxBytes;
+  // 確かめに 1 つでも落ちたら書かない (fail closed)。
+  const skipped = bytes > maxBytes || entityErrors.length > 0;
   if (!skipped) writer(outPath, json);
-  return { index, excluded, notInSitemap, outPath, bytes, skipped, external, pages };
+  return {
+    index, excluded, notInSitemap, outPath, bytes, skipped, external, pages,
+    entities: entityResult.records, ...(entityErrors.length ? { entityErrors } : {}),
+  };
 }
 
 function parseArgs(argv) {
@@ -348,16 +440,20 @@ function parseArgs(argv) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
   const out = build({ output: args.output || DEFAULT_OUTPUT, maxBytes: args.maxBytes || MAX_INDEX_BYTES });
-  if (out.skipped) {
+  if (out.entityErrors) {
+    for (const line of out.entityErrors) console.error(line);
+    process.exitCode = 1;
+  }
+  if (out.skipped && !out.entityErrors) {
     console.error(`索引は ${out.bytes} byte で上限 (${args.maxBytes || MAX_INDEX_BYTES} byte) を超えるので書かない。`);
     process.exitCode = 1;
-  } else {
+  } else if (!out.skipped) {
     console.log(`索引を書いた: ${out.outPath} (${out.bytes} byte)`);
   }
   if (args.sourcesMd) {
     const md = buildSourcesMarkdown({
       date: out.index.version, bytes: out.bytes, entryCount: out.index.entries.length,
-      pages: out.pages, excluded: out.excluded, external: out.external,
+      pages: out.pages, excluded: out.excluded, external: out.external, entities: out.entities,
     });
     const mdPath = path.isAbsolute(args.sourcesMd) ? args.sourcesMd : path.join(ROOT, args.sourcesMd);
     writeFileSync(mdPath, md);
@@ -371,5 +467,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (out.notInSitemap.length) console.log(`sitemap.xml に載っていない公開頁 ${out.notInSitemap.length} 件 (索引には入れた): ${out.notInSitemap.map((p) => p.urlPath).join(' ')}`);
     const extIn = out.external.filter((x) => x.include).length;
     console.log(`外の一次情報: 入れた ${extIn} 件、外した ${out.external.length - extIn} 件。`);
+    console.log(`決まった語の項目: ${out.entities.length} 件`);
   }
 }

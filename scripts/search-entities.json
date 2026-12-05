@@ -1,0 +1,532 @@
+{
+  "version": "2026-12-05",
+  "note": "検索の窓の決まった語の項目。紹介 (summary) は公開の頁に書いてあることだけから作り、evidence にその頁の字をそのまま写す。link の題は build のときに索引の題を使う。",
+  "entities": [
+    {
+      "id": "otawara-masayuki",
+      "kind": "人",
+      "title": "大田原正幸",
+      "names": [
+        "大田原正幸",
+        "大田原",
+        "おおたわら",
+        "おおたわらまさゆき",
+        "Otawara",
+        "Masayuki Otawara"
+      ],
+      "words": [
+        "Founder",
+        "創業者"
+      ],
+      "summary": "Cursorvers Founder の大田原正幸。医師・博士（医学）。救命救急医として臨床に立ち、杏林大学保健学部救急救命学科准教授として教育・研究にあたる傍ら、Cursorversを創業しました。登壇や受賞、動画への出演があります。",
+      "evidence": [
+        {
+          "page": "message.html",
+          "text": "博士（医学） 日本救急医学会救急科専門医・指導医"
+        },
+        {
+          "page": "message.html",
+          "text": "私は救命救急医として臨床現場に立つ中で"
+        },
+        {
+          "page": "message.html",
+          "text": "現在は杏林大学保健学部救急救命学科准教授として教育・研究にあたる傍ら、Cursorversを創業。"
+        },
+        {
+          "page": "news/2026-10-03-jaam54-luncheon-seminar.html",
+          "text": "第54回日本救急医学会総会・学術集会のランチョンセミナー21に、Cursorvers Founder の大田原正幸が登壇します。"
+        },
+        {
+          "page": "news/2026-10-04-jsmsp-3rd-excellence-award.html",
+          "text": "受賞者大田原正幸（Cursorvers Founder）"
+        },
+        {
+          "page": "news/2026-10-04-jsmsp-3rd-excellence-award.html",
+          "text": "医療安全文化促進賞 優秀賞（一般演題の部） 」を受賞しました"
+        },
+        {
+          "page": "news/2026-12-04-coremed-youtube.html",
+          "text": "Cursorvers Founder の大田原正幸 （杏林大学保健学部救急救命学科 准教授）が、医療ビジネス専門チャンネル 「COREMED」の YouTube 動画に出演しました。"
+        }
+      ],
+      "links": [
+        "/message.html",
+        "/news/2026-10-04-jsmsp-3rd-excellence-award.html",
+        "/news/2026-10-03-jaam54-luncheon-seminar.html",
+        "/news/2026-10-03-hij-security-session-2606.html",
+        "/news/2026-08-07-jsmsp-3rd-symposium.html",
+        "/news/2026-12-04-coremed-youtube.html",
+        "/news/2026-05-25-dxai-runner-expo-2026.html"
+      ]
+    },
+    {
+      "id": "cursorvers",
+      "kind": "会社",
+      "title": "Cursorvers株式会社",
+      "names": [],
+      "words": [
+        "Cursorvers",
+        "カーソルバース",
+        "Cursorvers Inc.",
+        "会社概要"
+      ],
+      "summary": "東京都千代田区平河町の会社です。医療AI運用アセスメント・ガバナンス構築、医療AIベンダー支援、医療AI関連ソフトウェアの開発・提供、教育研修事業を行います。社名はCursor（判断点）とvers（turn＝向きを変える）の造語です。",
+      "evidence": [
+        {
+          "page": "index.html",
+          "text": "事業内容医療AI運用アセスメント・ガバナンス構築医療AIベンダー支援医療AI関連ソフトウェアの開発・提供教育研修事業"
+        },
+        {
+          "page": "index.html",
+          "text": "所在地 〒102-0093 東京都千代田区平河町 1-4-15 平河町小池ビル3F"
+        },
+        {
+          "page": "index.html",
+          "text": "Cursorvers（カーソルバース）は、Cursor（判断点）とvers（turn＝向きを変える）を掛け合わせた造語です。"
+        },
+        {
+          "page": "index.html",
+          "text": "商号 Cursorvers株式会社カーソルバース株式会社 Cursorvers Inc."
+        }
+      ],
+      "links": [
+        "/",
+        "/#name-meaning",
+        "/#company",
+        "/message.html",
+        "/tokushoho.html"
+      ]
+    },
+    {
+      "id": "gov-lead",
+      "kind": "研修",
+      "title": "GOV-Lead",
+      "names": [
+        "GOV-Lead"
+      ],
+      "words": [
+        "院内AIガバナンス担当者"
+      ],
+      "summary": "院内AIガバナンス担当者を育てる8週間の育成・認定プログラム。AI利用ポリシーやRACI表などの成果物を、貴院の状況に合わせて作り上げます。",
+      "evidence": [
+        {
+          "page": "gov-lead.html",
+          "text": "GOV-Lead 院内AIガバナンス担当者育成・認定プログラム"
+        },
+        {
+          "page": "gov-lead.html",
+          "text": "AI利用ポリシー（ドラフト）＋RACI表で「誰が何に責任を持つか」を明文化"
+        },
+        {
+          "page": "gov-lead.html",
+          "text": "テンプレートを渡して終わりではありません。貴院の状況に合わせて作り上げます。"
+        }
+      ],
+      "links": [
+        "/gov-lead.html",
+        "/gov-lead.html#pricing",
+        "/gov-lead.html#check-result",
+        "/services.html#plans"
+      ]
+    },
+    {
+      "id": "sales-training",
+      "kind": "研修",
+      "title": "医療AIガバナンスの研修",
+      "names": [
+        "医療AIガバナンス研修",
+        "医療AIガバナンスの研修",
+        "ガバナンス研修"
+      ],
+      "words": [],
+      "summary": "病院や医師に向き合う企業の営業部門に向けた、各分野のスペシャリストをお招きするオムニバス形式の研修。AIを使える条件と確かめる点を、受講者が説明できることを目指します。",
+      "evidence": [
+        {
+          "page": "index.html",
+          "text": "企業の営業部門や医療機関の職員に向けた、医療AIガバナンスの研修も提供します。"
+        },
+        {
+          "page": "index.html",
+          "text": "病院や医師に向き合う企業の営業部門に向けて、各分野のスペシャリストをお招きするオムニバス形式の研修です。"
+        },
+        {
+          "page": "index.html",
+          "text": "使える条件と確かめる点を、受講者が説明できることを目指します。"
+        }
+      ],
+      "links": [
+        "/#training-heading",
+        "/#paths",
+        "/gov-lead.html",
+        "https://cursorvers.jp/solutions#training",
+        "https://cursorvers.jp/"
+      ]
+    },
+    {
+      "id": "dedicated-ai-team",
+      "kind": "サービス",
+      "title": "導入伴走「専属AIチーム」",
+      "names": [
+        "専属AIチーム"
+      ],
+      "words": [
+        "導入伴走"
+      ],
+      "summary": "医師が立案・計画と責任分界の設計を担い、提携エンジニア（FDE）を編成・監督して、毎月動くものを納品する月額の導入伴走サービスです。",
+      "evidence": [
+        {
+          "page": "medical-ai.html",
+          "text": "立案・計画と責任分界の設計は当社の医師が担い、実装は案件に合う提携エンジニア（FDE）を編成・監督します。"
+        },
+        {
+          "page": "medical-ai.html",
+          "text": "Monthly 導入伴走「専属AIチーム」 月60万円〜 （税別）"
+        },
+        {
+          "page": "welfare-ai.html",
+          "text": "医師がAI活用の立案・計画と、要配慮個人情報の責任分界を設計"
+        }
+      ],
+      "links": [
+        "/medical-ai.html#pricing",
+        "/welfare-ai.html#pricing",
+        "/medical-ai.html",
+        "/welfare-ai.html",
+        "/#paths"
+      ]
+    },
+    {
+      "id": "third-party-review",
+      "kind": "サービス",
+      "title": "AI導入判断と運用アセスメントの第三者レビュー",
+      "names": [
+        "導入前ライトレビュー",
+        "導入前セカンドオピニオン",
+        "本アセスメント"
+      ],
+      "words": [
+        "導入前のレビュー",
+        "導入前レビュー",
+        "第三者レビュー",
+        "セカンドオピニオン"
+      ],
+      "summary": "ベンダー提案の承認前から運用後のアセスメントまで、責任分界や患者情報、現場運用などを、製品中立の立場で点検するレビューです。",
+      "evidence": [
+        {
+          "page": "services.html",
+          "text": "ベンダー提案の承認前から運用後のアセスメントまで、製品中立の臨床目線で確認します。"
+        },
+        {
+          "page": "services.html",
+          "text": "責任分界、患者情報、現場運用、説明責任、運用後のアセスメント観点を、製品中立の立場で点検します。"
+        }
+      ],
+      "links": [
+        "/services.html",
+        "/services.html#step1",
+        "/services.html#plans",
+        "/#paths"
+      ]
+    },
+    {
+      "id": "vendor-review",
+      "kind": "サービス",
+      "title": "医療AIベンダー向け提案・アップデートレビュー",
+      "names": [
+        "病院提案前レビュー",
+        "医療AI提案クイック診断",
+        "リリース後アップデート臨床レビュー"
+      ],
+      "words": [
+        "ベンダー向けレビュー"
+      ],
+      "summary": "医療AIベンダーが医療機関に出す前後の提案書、責任分界、院内説明、リリース後アップデートを、第三者の臨床目線で赤入れするレビューです。",
+      "evidence": [
+        {
+          "page": "consulting.html",
+          "text": "医療機関に出す前後の提案書、責任分界、院内説明、リリース後アップデートを第三者の臨床目線で赤入れします。"
+        },
+        {
+          "page": "consulting.html",
+          "text": "01 提案書への赤入れ臨床現場の運用負荷、患者情報、適応範囲、説明責任の観点から、弱く見える表現を修正します。"
+        }
+      ],
+      "links": [
+        "/consulting.html",
+        "/consulting.html#pricing",
+        "/consulting.html#deliverables",
+        "/#paths"
+      ]
+    },
+    {
+      "id": "ai-adoption-diagnosis",
+      "kind": "サービス",
+      "title": "AI導入診断",
+      "names": [
+        "AI導入診断",
+        "AI導入診断ライト",
+        "AI導入診断フル",
+        "AI導入診断＋Google無償化判定"
+      ],
+      "words": [
+        "導入診断"
+      ],
+      "summary": "AI導入の入口となる診断。業務の棚卸しとAI適用マップを作成し、導入ロードマップや補助金の活用余地を整理します。",
+      "evidence": [
+        {
+          "page": "medical-ai.html",
+          "text": "Step 1 AI導入診断ライト 15万円 （税別） 税込16.5万円オンライン・約2週間"
+        },
+        {
+          "page": "medical-ai.html",
+          "text": "業務の棚卸しとAI適用マップベンダー提案のセカンドオピニオン"
+        },
+        {
+          "page": "medical-ai.html",
+          "text": "補助金の活用余地と実負担シミュレーション"
+        },
+        {
+          "page": "welfare-ai.html",
+          "text": "Step 1 AI導入診断＋Google無償化判定 15万円 （税別）"
+        }
+      ],
+      "links": [
+        "/medical-ai.html#pricing",
+        "/welfare-ai.html#pricing",
+        "/medical-ai.html",
+        "/welfare-ai.html"
+      ]
+    },
+    {
+      "id": "free-consultation",
+      "kind": "サービス",
+      "title": "無料壁打ち（30分）",
+      "names": [
+        "無料壁打ち",
+        "壁打ち"
+      ],
+      "words": [],
+      "summary": "現状の困りごとを伺い、AIで解けるか・解くべきかを率直にお答えする、30分の無料相談です。",
+      "evidence": [
+        {
+          "page": "medical-ai.html",
+          "text": "1 無料壁打ち（30分） 現状の困りごとを伺い、AIで解けるか・解くべきかを率直にお答えします。"
+        },
+        {
+          "page": "welfare-ai.html",
+          "text": "無料壁打ちを予約（30分）"
+        }
+      ],
+      "links": [
+        "/medical-ai.html#pricing",
+        "/welfare-ai.html#pricing",
+        "/medical-ai.html",
+        "/welfare-ai.html",
+        "/contact.html"
+      ]
+    },
+    {
+      "id": "guidescope",
+      "kind": "道具",
+      "title": "GuideScope",
+      "names": [
+        "GuideScope",
+        "ガイドスコープ"
+      ],
+      "words": [],
+      "summary": "医療一次資料（省令・通知・ガイドライン・添付文書）を対象に、LLM向け検索プロンプトを生成するツール。Google Gemini・ChatGPT・Claudeで利用できます。",
+      "evidence": [
+        {
+          "page": "news/2026-02-10-guidescope.html",
+          "text": "Cursorversは、国内の医療AI関連ガイドラインや通知を探索するためのLLM向け検索プロンプト生成ツール「GuideScope」のMVPを"
+        },
+        {
+          "page": "news/2026-02-10-guidescope.html",
+          "text": "Google Gemini・ChatGPT・Claudeで利用でき、将来的には一次資料と実務文書の突合・比較まで拡張していきます。"
+        },
+        {
+          "page": "index.html",
+          "text": "GuideScope (医療AI関連ガイドラインの検索プロンプトを作るツール) を開発し、公開しています。"
+        }
+      ],
+      "links": [
+        "/news/2026-02-10-guidescope.html",
+        "https://cursorvers.jp/tools/guidescope/",
+        "/#product"
+      ]
+    },
+    {
+      "id": "claude-startup-program",
+      "kind": "採択",
+      "title": "Claude Startup Program",
+      "names": [
+        "Claude Startup Program",
+        "Claude for Startups"
+      ],
+      "words": [
+        "Anthropic",
+        "Claude"
+      ],
+      "summary": "Anthropic が運営するスタートアップ支援プログラム。Cursorvers株式会社が採択され、Claude Team の1年間の利用やAPIクレジットなどの支援を受けられます。",
+      "evidence": [
+        {
+          "page": "news/2026-10-07-claude-startups.html",
+          "text": "プログラム名 Claude Startup Program 運営 Anthropic 採択企業 Cursorvers株式会社"
+        },
+        {
+          "page": "news/2026-10-07-claude-startups.html",
+          "text": "採択された企業は、 Claude の業務利用環境や API クレジットなどの支援を受けられます。"
+        }
+      ],
+      "links": [
+        "/news/2026-10-07-claude-startups.html",
+        "/#news",
+        "/news.html"
+      ]
+    },
+    {
+      "id": "nvidia-inception",
+      "kind": "採択",
+      "title": "NVIDIA Inception",
+      "names": [
+        "NVIDIA Inception"
+      ],
+      "words": [
+        "NVIDIA"
+      ],
+      "summary": "NVIDIA の AI スタートアップ支援プログラム。2026年10月17日付の承認通知に基づき、Cursorvers株式会社が採択されました。",
+      "evidence": [
+        {
+          "page": "news/2026-10-17-nvidia-inception.html",
+          "text": "承認の通知 2026年10月17日採択は、 NVIDIA からの承認の通知に基づきます。"
+        },
+        {
+          "page": "news/2026-10-17-nvidia-inception.html",
+          "text": "NVIDIA Inception は、 NVIDIA のプラットフォームとエコシステムを通じて AI スタートアップを支援する、 NVIDIA の無料のプログラムです。"
+        }
+      ],
+      "links": [
+        "/news/2026-10-17-nvidia-inception.html",
+        "/#news",
+        "/news.html"
+      ]
+    },
+    {
+      "id": "aws-activate",
+      "kind": "採択",
+      "title": "AWS Activate",
+      "names": [
+        "AWS Activate"
+      ],
+      "words": [
+        "AWS"
+      ],
+      "summary": "Amazon Web Services（AWS）のスタートアップ支援プログラム。Cursorvers株式会社が採択され、AWSクレジットの提供と技術・事業面の支援を受けています。",
+      "evidence": [
+        {
+          "page": "news/2026-10-20-aws-activate.html",
+          "text": "採択企業 Cursorvers株式会社内容 AWS クレジットの提供、技術・事業面の支援"
+        },
+        {
+          "page": "news/2026-10-20-aws-activate.html",
+          "text": "承認の通知 2026年10月20日採択は、 AWS からの承認の通知に基づきます。"
+        }
+      ],
+      "links": [
+        "/news/2026-10-20-aws-activate.html",
+        "/#news",
+        "/news.html"
+      ]
+    },
+    {
+      "id": "health-isac-japan",
+      "kind": "登録",
+      "title": "Health ISAC Japan",
+      "names": [
+        "Health ISAC Japan",
+        "ヘルス・アイザック・ジャパン"
+      ],
+      "words": [
+        "協賛会員"
+      ],
+      "summary": "医療サイバーセキュリティの脅威情報を共有する組織。Cursorversは2026年2月18日付で協賛会員に登録され、Security Session 2026 #06 にCursorvers Founder の大田原正幸が登壇しました。",
+      "evidence": [
+        {
+          "page": "news/2026-02-18-health-isac-japan.html",
+          "text": "2026年2月18日付で、Cursorversは Health ISAC Japan の協賛会員として登録されました。"
+        },
+        {
+          "page": "news/2026-02-18-health-isac-japan.html",
+          "text": "サイバーセキュリティ上の脅威情報を共有し、互いに防御力を高めることを目的とした情報共有・分析センター"
+        },
+        {
+          "page": "news/2026-10-03-hij-security-session-2606.html",
+          "text": "2026年11月6日（金）18:00〜19:00、Health ISAC Japan が開催するオンラインセミナー"
+        }
+      ],
+      "links": [
+        "/news/2026-02-18-health-isac-japan.html",
+        "/news/2026-10-03-hij-security-session-2606.html",
+        "https://health-isac-japan.jp/2026/10/03/202610-1/",
+        "https://health-isac-japan.jp/orgmember/",
+        "https://health-isac-japan.jp/wp-content/uploads/2026/10/hijss_2606.pdf",
+        "/#company"
+      ]
+    },
+    {
+      "id": "jsmsp-excellence-award",
+      "kind": "受賞",
+      "title": "医療安全文化促進賞優秀賞",
+      "names": [
+        "医療安全文化促進賞",
+        "医療安全文化促進賞優秀賞"
+      ],
+      "words": [
+        "受賞"
+      ],
+      "summary": "第3回日本医療安全推進学会学術総会で、Cursorvers Founder の大田原正幸の一般演題が医療安全文化促進賞優秀賞（一般演題の部）を受賞しました。",
+      "evidence": [
+        {
+          "page": "news/2026-10-04-jsmsp-3rd-excellence-award.html",
+          "text": "受賞医療安全文化促進賞優秀賞（一般演題の部）"
+        },
+        {
+          "page": "news/2026-10-04-jsmsp-3rd-excellence-award.html",
+          "text": "2026年9月12日（土）・13日（日）に東京大学本郷キャンパスで開催された「 第3回日本医療安全推進学会学術総会 」で、"
+        }
+      ],
+      "links": [
+        "/news/2026-10-04-jsmsp-3rd-excellence-award.html",
+        "/news/2026-08-07-jsmsp-3rd-symposium.html",
+        "https://mspo.org/jsmsp/3rdjsmsp/program/index.html",
+        "/#news"
+      ]
+    },
+    {
+      "id": "g-gen",
+      "kind": "協業先",
+      "title": "株式会社G-gen",
+      "names": [
+        "株式会社G-gen",
+        "G-gen",
+        "株式会社 G-gen"
+      ],
+      "words": [],
+      "summary": "Google Cloudのプレミアパートナー。Cursorversとパートナーシップを締結し、医療AI環境の構築と運用支援を共同で推進します。",
+      "evidence": [
+        {
+          "page": "news/2026-02-16-ggen-partnership.html",
+          "text": "Cursorversは、Google Cloudのプレミアパートナーである株式会社G-gen とパートナーシップを締結しました。"
+        },
+        {
+          "page": "index.html",
+          "text": "株式会社G-gen Google Cloud Premier Partner Healthcare AI Infrastructure"
+        }
+      ],
+      "links": [
+        "/news/2026-02-16-ggen-partnership.html",
+        "/#company"
+      ]
+    }
+  ]
+}
