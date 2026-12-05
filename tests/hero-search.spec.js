@@ -19,6 +19,12 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     });
   }
 
+  async function blockApiAsk(page) {
+    await page.route("**/api/ask", (route) => {
+      route.fulfill({ status: 404 });
+    });
+  }
+
   async function openTop(page) {
     await blockExternal(page);
     await page.goto("/", { waitUntil: "commit" });
@@ -40,9 +46,18 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     });
   }
 
+  async function submitQuery(page, text) {
+    await page.evaluate((q) => {
+      const form = document.querySelector("#main [data-cv-search] form");
+      document.querySelector("#main [data-cv-search-input]").value = q;
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }, text);
+    await page.waitForFunction(() => !document.querySelector("#main [data-cv-search-panel]").hidden);
+  }
+
   async function readResults(page) {
     return page.evaluate(() => {
-      const items = Array.from(document.querySelectorAll('[data-cv-search-list] [role="option"]'));
+      const items = Array.from(document.querySelectorAll('#main [data-cv-search-list] [role="option"]'));
       return items.map((li) => {
         const a = li.querySelector("a");
         return { href: a.getAttribute("href"), title: a.querySelector(".cv-search__title").textContent };
@@ -56,7 +71,7 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     );
   }
 
-  test("ヒーローに窓があり、見える字に「AI」が無い。例の button が 5 つ", async ({ page }) => {
+  test("ヒーローに窓があり、見える字に「AI」が無い。例の button が 3 つ", async ({ page }) => {
     await openTop(page);
     const state = await page.evaluate(() => {
       const scope = document.querySelector("#main [data-cv-search]");
@@ -77,7 +92,7 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     expect(state.placeholder).not.toMatch(/AI/);
     expect(state.labelText).not.toMatch(/AI/);
     expect(state.submitText).not.toMatch(/AI/);
-    expect(state.chipCount).toBe(5);
+    expect(state.chipCount).toBe(3);
     // 例の button と索引の題は別なので、窓の静かな部分 (label・placeholder・button) だけ確かめる
   });
 
@@ -207,12 +222,15 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     expect(indexRequests.length).toBe(n);
   });
 
-  test("1440・1280・1024 では 5 つの例の button の上端がすべて同じ", async ({ page }) => {
+  test("1440・1280・1024 では 3 つの例の button の上端がすべて同じ", async ({ page }) => {
     for (const width of [1440, 1280, 1024]) {
       await page.setViewportSize({ width, height: 900 });
       await openTop(page);
+      // openTop の後 (入力欄に focus 済み) は、札の欄が見えている
+      const display = await page.evaluate(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display);
+      expect(display, `幅 ${width}`).toBe("flex");
       const tops = await chipTops(page);
-      expect(tops.length).toBe(5);
+      expect(tops.length).toBe(3);
       const distinct = Array.from(new Set(tops.map((t) => Math.round(t * 100) / 100)));
       expect(distinct.length, `幅 ${width}: ${JSON.stringify(tops)}`).toBe(1);
     }
@@ -222,8 +240,238 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await openTop(page);
     const tops = await chipTops(page);
-    expect(tops.length).toBe(5);
+    expect(tops.length).toBe(3);
     const distinct = Array.from(new Set(tops.map((t) => Math.round(t * 100) / 100)));
     expect(distinct.length, `幅 768: ${JSON.stringify(tops)}`).toBeLessThanOrEqual(2);
+  });
+
+  test("頁を開いた直後 (focus の前) は、札の欄が display: none", async ({ page }) => {
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => !!document.querySelector("#main .lp-hero__examples"));
+    const display = await page.evaluate(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display);
+    expect(display).toBe("none");
+  });
+
+  test("札の欄は Escape で閉じる。窓の外を押しても閉じる", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTop(page);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display === "flex");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display === "none");
+    // 入力欄の中ほどを押して再度開く
+    const inputPos = await page.evaluate(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      input.scrollIntoView({ block: "center" });
+      const r = input.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await page.mouse.click(inputPos.x, inputPos.y);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display === "flex");
+    // 窓の外 (#paths-heading の位置) を押すと閉じる
+    const pos = await page.evaluate(() => {
+      const heading = document.querySelector("#paths-heading");
+      heading.scrollIntoView({ block: "center" });
+      const r = heading.getBoundingClientRect();
+      return { x: r.left + 8, y: r.top + 8 };
+    });
+    await page.mouse.click(pos.x, pos.y);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("#main .lp-hero__examples")).display === "none");
+  });
+
+  test("流れ B: 「補助金」を打って Enter で送り、↓ → Enter で 1 件目の href へ移る", async ({ page }) => {
+    await page.route("**/*", (route) => {
+      const u = route.request().url();
+      if (u.startsWith("http://127.0.0.1:") || u.startsWith("http://localhost") || u.startsWith("data:") || u.startsWith("blob:")) {
+        route.continue();
+      } else {
+        route.abort();
+      }
+    });
+    await blockApiAsk(page);
+    await openTop(page);
+    await page.keyboard.type("補助金");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => {
+      const panel = document.querySelector("#main [data-cv-search-panel]");
+      return panel && !panel.hidden && document.querySelectorAll('#main [data-cv-search-list] [role="option"]').length > 0;
+    }, { timeout: 5000 });
+    const first = await page.evaluate(() => document.querySelector('#main [data-cv-search-list] [role="option"] a').getAttribute("href"));
+    await page.keyboard.press("ArrowDown");
+    await Promise.all([
+      page.waitForNavigation(),
+      page.keyboard.press("Enter"),
+    ]);
+    expect(page.url()).toContain(first);
+  });
+
+  test("流れ C: 送った後に Tab を押すと、2 回目までに結果の 1 件目の link に focus が入る", async ({ page }) => {
+    await blockApiAsk(page);
+    await openTop(page);
+    await page.keyboard.type("補助金");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => {
+      const panel = document.querySelector("#main [data-cv-search-panel]");
+      return panel && !panel.hidden && document.querySelectorAll('#main [data-cv-search-list] [role="option"]').length > 0;
+    }, { timeout: 5000 });
+    const focused = [];
+    for (let i = 0; i < 2; i += 1) {
+      await page.keyboard.press("Tab");
+      focused.push(await page.evaluate(() => {
+        const el = document.activeElement;
+        return { cls: el ? el.className : "", text: el ? el.textContent : "" };
+      }));
+    }
+    expect(focused[0].cls).toContain("cv-search__submit");
+    expect(focused[1].cls).toContain("cv-search__link");
+  });
+
+  test("結果が出ると [data-cv-search-live] の字に「件」が入る", async ({ page }) => {
+    await blockApiAsk(page);
+    await openTop(page);
+    await submitQuery(page, "補助金");
+    await page.waitForFunction(() => {
+      const live = document.querySelector("#main [data-cv-search-live]");
+      return live && live.textContent.indexOf("件") !== -1;
+    }, { timeout: 5000 });
+  });
+
+  test("所在地・住所・本社の問いで、1 件目が /tokushoho.html で始まる", async ({ page }) => {
+    await blockApiAsk(page);
+    for (const q of ["会社の所在地を知りたい", "所在地", "住所", "本社"]) {
+      await openTop(page);
+      await submitQuery(page, q);
+      const results = await readResults(page);
+      expect(results.length, `問い: ${q}`).toBeGreaterThan(0);
+      expect(results[0].href, `問い: ${q}`).toMatch(/^\/tokushoho\.html/);
+    }
+  });
+
+  test("送った後の結果の panel は、下の節に隠れない (1440 と 390)", async ({ page }) => {
+    await blockApiAsk(page);
+    for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(vp);
+      await openTop(page);
+      await page.evaluate(() => {
+        const bar = document.querySelector("#cookie-bar");
+        if (bar) bar.remove();
+      });
+      await submitQuery(page, "補助金");
+      await page.waitForFunction(() => {
+        const panel = document.querySelector("#main [data-cv-search-panel]");
+        return panel && !panel.hidden && document.querySelectorAll("#main .cv-search__link").length > 0;
+      }, { timeout: 5000 });
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+      const result = await page.evaluate(() => {
+        const panel = document.querySelector("#main [data-cv-search-panel]");
+        const r = panel.getBoundingClientRect();
+        const x = r.left + 40;
+        let outside = 0;
+        let points = 0;
+        for (let y = r.top + 40; y <= r.bottom - 20; y += 40) {
+          if (y >= window.innerHeight) continue;
+          points += 1;
+          const el = document.elementFromPoint(x, y);
+          if (!el || !panel.contains(el)) outside += 1;
+        }
+        return { outside, points };
+      });
+      expect(result.points).toBeGreaterThanOrEqual(1);
+      expect(result.outside).toBe(0);
+    }
+  });
+
+  test("「AIで英会話を練習するには」は範囲の外で、一覧 0 件と案内が出る", async ({ page }) => {
+    await blockApiAsk(page);
+    await openTop(page);
+    await submitQuery(page, "AIで英会話を練習するには");
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+    expect(await page.evaluate(() => document.querySelectorAll('#main [data-cv-search-list] [role="option"]').length)).toBe(0);
+    const guide = await page.evaluate(() => document.querySelector("#main [data-cv-search-no]").textContent);
+    expect(guide).toContain("この窓では Cursorvers 株式会社のことをお調べいただけます");
+  });
+
+  test("自社の 6 問は、それぞれ一覧が 1 件以上", async ({ page }) => {
+    await blockApiAsk(page);
+    const qs = [
+      "どんなことをしてくれる会社ですか",
+      "相談したいのですが、どこに連絡すればいいですか",
+      "補助金",
+      "医療AIガバナンス研修",
+      "社会福祉法人のAI導入",
+      "代表者について知りたい",
+    ];
+    for (const q of qs) {
+      await openTop(page);
+      await submitQuery(page, q);
+      const results = await readResults(page);
+      expect(results.length, `問い: ${q}`).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test("入力欄に focus したとき、placeholder の色が透明でない", async ({ page }) => {
+    await openTop(page);
+    const color = await page.evaluate(() => getComputedStyle(document.querySelector("#main [data-cv-search-input]"), "::placeholder").color);
+    expect(color).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test("aria-describedby の指す要素がちょうど 1 つで、札の字が入っていない", async ({ page }) => {
+    await openTop(page);
+    const state = await page.evaluate(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      const ids = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      const texts = ids.map((id) => {
+        const el = document.getElementById(id);
+        return el ? el.textContent : null;
+      });
+      return { ids, texts };
+    });
+    expect(state.ids.length).toBe(1);
+    expect(state.texts[0]).not.toContain("記録の下書き");
+  });
+
+  test("幅 1440 では動画の枠は窓の右。幅 1024 では窓の下", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTop(page);
+    const wide = await page.evaluate(() => {
+      const search = document.querySelector("#main .lp-hero__search").getBoundingClientRect();
+      const stage = document.querySelector("#main .lp-hero__stage").getBoundingClientRect();
+      return { searchRight: search.right, stageLeft: stage.left };
+    });
+    expect(wide.stageLeft).toBeGreaterThan(wide.searchRight);
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await openTop(page);
+    const narrow = await page.evaluate(() => {
+      const search = document.querySelector("#main .lp-hero__search").getBoundingClientRect();
+      const stage = document.querySelector("#main .lp-hero__stage").getBoundingClientRect();
+      return { searchBottom: search.bottom, stageTop: stage.top };
+    });
+    expect(narrow.stageTop).toBeGreaterThan(narrow.searchBottom);
+  });
+
+  test("幅 390×844 で reduced-motion のとき、送ると panel が画面の中に scroll で入る", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await blockApiAsk(page);
+    await openTop(page);
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    await submitQuery(page, "補助金");
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+    const scrollAfter = await page.evaluate(() => window.scrollY);
+    expect(scrollAfter).toBeGreaterThan(scrollBefore);
+    const top = await page.evaluate(() => document.querySelector("#main [data-cv-search-panel]").getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top).toBeLessThanOrEqual(120);
+  });
+
+  test("索引の json の題に実体参照 (&nbsp;・&amp;) が残っていない", async ({ page }) => {
+    await openTop(page);
+    const bad = await page.evaluate(async () => {
+      const res = await fetch("/assets/search/search-index.json", { credentials: "same-origin" });
+      const json = await res.json();
+      const entries = Array.isArray(json) ? json : json.entries;
+      return entries.filter((e) => /&nbsp;|&amp;/.test(String(e.title || ""))).map((e) => e.title);
+    });
+    expect(bad).toEqual([]);
   });
 });

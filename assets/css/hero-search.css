@@ -1,5 +1,6 @@
 /* ヒーロー (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びに替えた)。白地に黒文字、差し色 1 つ。CSS は #main の中だけに効く。
-   2026-12-05b: 窓の一覧・案内の見た目 (site-search.css) は後で JS が読む。最初の画面で見える窓の箱・入力欄・送信の button・例の button の規則は、すべてこの file にある。 */
+   2026-12-05b: 窓の一覧・案内の見た目 (site-search.css) は後で JS が読む。最初の画面で見える窓の箱・入力欄・送信の button・例の button の規則は、すべてこの file にある。
+   2026-12-05c: 1200px 以上は左右 2 段。字の大きさと間を本番の値に戻した。例の札は 3 つに減らし、窓に入ったときだけ出す。 */
 #main.hero-mono {
   /* 変数 (参考の版の名前) */
   --c-bg: #FFFFFF;
@@ -13,44 +14,53 @@
   --fs-display: 38px;
   --fs-lead: 17px;
   --fs-note: 13px;
-  --fs-label: 12px;
+  --fs-label: 13px;
   --ff-sans: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
   --ff-en: Manrope, 'Noto Sans JP', sans-serif;
   --hero-pad-y: 40px;
   --hero-pad-x: 20px;
   --hero-top: 64px; /* header の高さぶん (スマホ) */
+  --seam-r: 16px; /* #main の左右の余白と同じ (継ぎ目の凹んだ角) */
   position: relative;
   background: var(--c-bg);
   color: var(--c-ink);
-  padding: calc(var(--hero-top) + 24px) 16px 0; /* header の高さぶんと、header の下 24px */
+  padding: calc(var(--hero-top) + 24px) 16px 0; /* header の高さぶんと、header の下 24px。下は 0 (下の節と継ぐ) */
   font-family: var(--ff-sans);
 }
 @media (min-width: 768px) {
   #main.hero-mono {
-    --fs-display: 52px;
+    --fs-display: 54px;
     --fs-lead: 18px;
-    --fs-label: 13px;
+    --fs-label: 14px;
     --hero-pad-y: 56px;
     --hero-pad-x: 32px;
     --hero-top: 80px;
-    padding: calc(var(--hero-top) + 24px) 24px 24px;
+    --seam-r: 24px;
+    padding: calc(var(--hero-top) + 24px) 24px 0;
   }
 }
 @media (min-width: 1024px) {
   #main.hero-mono {
     --fs-display: 64px;
     --fs-lead: 19px;
-    --hero-pad-y: 72px;
     --hero-pad-x: 48px;
     --hero-top: 96px;
-    padding: calc(var(--hero-top) + 24px) 32px 24px;
+    --seam-r: 32px;
+    padding: calc(var(--hero-top) + 24px) 32px 0;
+  }
+}
+@media (min-width: 1200px) {
+  #main.hero-mono {
+    --fs-display: clamp(64px, 5.3vw, 80px); /* 1440 で約 76px */
+    --fs-lead: 22px;
+    --hero-pad-y: 64px;
   }
 }
 
-/* 角丸の枠。地は下に続く節の灰 */
+/* 角丸の枠。角丸は上だけ。地は下に続く節の灰 */
 #main .lp-hero__frame {
   background: var(--c-tint);
-  border-radius: 32px;
+  border-radius: 32px 32px 0 0;
   padding: var(--hero-pad-y) var(--hero-pad-x);
   text-align: center;
   position: relative;
@@ -59,8 +69,26 @@
 }
 @media (min-width: 1024px) {
   #main .lp-hero__frame {
-    border-radius: 48px;
+    border-radius: 48px 48px 0 0;
   }
+}
+/* 枠の下の左右の外側の、凹んだ角 (逆の角丸)。枠の灰が下の節の灰へ広がる */
+#main .lp-hero__frame::before,
+#main .lp-hero__frame::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--seam-r);
+  height: var(--seam-r);
+  pointer-events: none;
+}
+#main .lp-hero__frame::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--seam-r) - 0.5px), var(--c-tint) var(--seam-r));
+}
+#main .lp-hero__frame::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--seam-r) - 0.5px), var(--c-tint) var(--seam-r));
 }
 
 #main .lp-hero__copy {
@@ -80,9 +108,14 @@
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin: 0 0 24px;
+  margin: 0 0 20px; /* スマホ */
   white-space: nowrap;
   animation: hero-in .8s cubic-bezier(.2,.7,.2,1) 0s both;
+}
+@media (min-width: 768px) {
+  #main .hero-mono__kicker {
+    margin: 0 0 32px;
+  }
 }
 #main .hero-mono__rule {
   display: inline-block;
@@ -106,7 +139,12 @@
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--c-ink);
-  margin: 0 0 24px;
+  margin: 0 0 24px; /* スマホ */
+}
+@media (min-width: 768px) {
+  #main.hero-mono h1 {
+    margin: 0 0 32px;
+  }
 }
 #main.hero-mono h1 .nb {
   display: inline-block;
@@ -119,19 +157,30 @@
   letter-spacing: .02em;
   color: var(--c-ink-2);
   max-width: 40em;
-  margin: 0 auto 12px;
+  margin: 0 auto 12px; /* スマホ */
   word-break: keep-all;
   overflow-wrap: anywhere;
   animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .3s both;
 }
+@media (min-width: 768px) {
+  #main .hero-mono__sub {
+    margin-bottom: 14px;
+  }
+}
 
 #main .hero-mono__en {
-  font-size: var(--fs-note);
+  font-size: 13px; /* スマホ */
   line-height: 1.6;
   color: var(--c-muted);
   max-width: 48em;
-  margin: 0 auto 32px;
+  margin: 0 auto 32px; /* スマホ */
   animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .38s both;
+}
+@media (min-width: 768px) {
+  #main .hero-mono__en {
+    font-size: 14px;
+    margin-bottom: 40px;
+  }
 }
 
 /* ボタン 2 つ */
@@ -141,7 +190,7 @@
   justify-content: center;
   align-items: center;
   gap: 12px 24px;
-  margin: 0 0 28px;
+  margin: 0 0 48px;
   animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .45s both;
 }
 #main .hero-mono__primary {
@@ -185,7 +234,7 @@
 /* 検索の窓： 入力と button を 1 本の丸い箱に */
 #main .lp-hero__search {
   position: relative;
-  z-index: 4; /* 結果の panel を動画と一時停止の button より上に */
+  z-index: 20; /* 結果の panel を動画・一時停止の button と、下の節 (#paths は z-index 10) より上に。ヘッダー (50) より下 */
   max-width: 760px;
   margin: 0 auto;
   background: #fff;
@@ -228,6 +277,11 @@
   color: var(--c-muted);
   opacity: 1;
 }
+/* 例の字が見えている間だけ placeholder を透明に。
+   focus したら例の字が消え、placeholder が見える (窓が空に見えないように) */
+#main .lp-hero__field.has-example:not(.is-active) .cv-search__input::placeholder {
+  color: transparent;
+}
 #main .lp-hero__search:focus-within {
   box-shadow: 0 0 0 3px var(--c-accent), 0 18px 48px rgba(17, 17, 17, 0.08);
 }
@@ -257,6 +311,13 @@
   background: var(--c-accent-deep);
   border-color: var(--c-accent-deep);
 }
+/* スマホは送信の button を詰めて、入力欄を広げる */
+@media (max-width: 767px) {
+  #main .cv-search__submit {
+    min-width: 64px;
+    padding: 0 16px;
+  }
+}
 
 /* 窓に重ねる例文。focus・入力中 (.is-active) と has-example で隠す */
 #main .lp-hero__example {
@@ -279,9 +340,6 @@
 #main .lp-hero__field.is-active .lp-hero__example {
   opacity: 0;
 }
-#main .lp-hero__field.has-example .cv-search__input::placeholder {
-  color: transparent;
-}
 
 /* 結果の panel は窓のすぐ下に (動画に重なる)。
    (site-search.css は後で読むので、最初は hidden のまま。ここにある規則だけで隠れる) */
@@ -298,6 +356,12 @@
   max-height: 60vh;
   overflow: auto;
   box-shadow: 0 12px 32px rgba(17, 17, 17, 0.10);
+}
+/* スマホは cookie bar に隠れない高さまで */
+@media (max-width: 767px) {
+  #main .cv-search__panel {
+    max-height: calc(100vh - 200px);
+  }
 }
 #main .cv-search__panel[hidden] {
   display: none;
@@ -323,31 +387,42 @@
   display: none;
 }
 
-/* 例の button の行 (小さな丸い札)。
-   2026-12-05b: 字と左右の余白を少し詰めた (1440・1280・1024 で 1 行に収めるため) */
+/* 例の札の欄。結果の panel と同じく窓の箱の下に重ねて出す。
+   既定では見えず、窓の箱に class is-examples-open が付いたときだけ出る (JS が付ける) */
 #main .lp-hero__examples {
-  display: flex;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(100% - 4px);
+  z-index: 5;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 12px 32px rgba(17, 17, 17, 0.10);
+  display: none;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 16px 8px 0;
+  align-items: center;
+}
+#main .lp-hero__search.is-examples-open .lp-hero__examples {
+  display: flex;
 }
 #main .lp-hero__examples > .t-note:first-child {
   color: var(--c-muted);
-  font-size: var(--fs-note);
+  font-size: 14px;
   margin-right: 4px;
 }
 #main .lp-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   background: #fff;
   border: 1px solid var(--c-line);
   font-family: var(--ff-sans);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--c-ink-2);
   cursor: pointer;
 }
@@ -359,7 +434,7 @@
 /* 動画の枠 */
 #main .lp-hero__stage {
   position: relative;
-  margin: 32px auto 0;
+  margin: 40px auto 0; /* 窓 → 動画 (1199 以下) */
   max-width: 1040px;
   border-radius: 24px;
   overflow: hidden;
@@ -432,7 +507,7 @@
     display: none;
   }
   #main .hero-mono__kicker {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: .14em;
     white-space: normal;
     flex-wrap: wrap;
@@ -457,6 +532,10 @@
     font-size: 12px;
     border-color: rgba(17, 17, 17, .4);
     background: rgba(255, 255, 255, .7);
+  }
+  /* cookie bar が出ている間は、下の余白を足す */
+  body:has(> #cookie-bar) #main .lp-hero__frame {
+    padding-bottom: calc(var(--hero-pad-y) + 96px + env(safe-area-inset-bottom));
   }
 }
 
@@ -498,3 +577,46 @@
 #main .cv-search { color: #172033; }
 #main .cv-search__input { flex: 1 1 auto; border-radius: 28px; }
 #main .cv-search__panel { margin-top: 12px; }
+
+/* 1200px 以上は左右 2 段 (文・button・窓 | 動画) */
+@media (min-width: 1200px) {
+  #main .lp-hero__frame {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 56px;
+    align-items: stretch;
+    text-align: left;
+  }
+  #main .lp-hero__copy {
+    margin: 0;
+  }
+  #main .hero-mono__kicker {
+    justify-content: flex-start;
+  }
+  #main .lp-hero__ctas {
+    justify-content: flex-start;
+  }
+  #main .hero-mono__sub,
+  #main .hero-mono__en {
+    margin-left: 0;
+  }
+  #main .lp-hero__search {
+    max-width: none;
+    margin: 0;
+  }
+  #main .lp-hero__stage {
+    margin: 0;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 420px;
+    border-radius: 32px;
+  }
+  /* 主 button と link は本番の大きさ */
+  #main .hero-mono__primary {
+    font-size: 18px;
+    min-height: 64px;
+  }
+  #main .hero-mono__link {
+    font-size: 17px;
+  }
+}

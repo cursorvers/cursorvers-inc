@@ -141,7 +141,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/renewal.css?v=20261008m">
-    <link rel="stylesheet" href="assets/css/hero-search.css?v=20261205b">
+    <link rel="stylesheet" href="assets/css/hero-search.css?v=20261205c">
     <!-- renewal:end -->
     <style>
         :root { --c-azure-soft: #7FA3CC; }
@@ -1323,6 +1323,7 @@ header.glass-nav, .glass-nav {
      フェイルセーフ: JS や動画が失敗しても、静止画 (poster) と文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
 <section id="main" class="hero-mono lp-hero" aria-labelledby="hero-title">
   <div class="lp-hero__frame">
+    <div class="lp-hero__main">
     <div class="lp-hero__copy">
       <p class="hero-mono__kicker"><span class="hero-mono__rule" aria-hidden="true"></span><span class="hero-mono__brand">CURSORVERS<span class="hero-mono__sep" aria-hidden="true">/</span></span>MEDICAL &amp; WELFARE AI PARTNER</p>
       <h1 id="hero-title"><span class="nb">AIに、</span><span class="nb">臨床の魂を</span></h1>
@@ -1336,6 +1337,7 @@ header.glass-nav, .glass-nav {
     <div class="lp-hero__search cv-search" data-cv-search>
       <form class="cv-search__form" role="search" action="/" autocomplete="off">
         <label class="cv-sr-only" for="cv-q">サイト内を検索</label>
+        <span class="cv-sr-only" id="cv-q-hint">Cursorvers 株式会社の公開ページから探します</span>
         <div class="cv-search__box">
           <div class="lp-hero__field">
             <input class="cv-search__input" id="cv-q" name="q" type="search" data-cv-search-input enterkeyhint="search" autocomplete="off" placeholder="お探しのことを入力" aria-describedby="cv-q-hint">
@@ -1351,14 +1353,13 @@ header.glass-nav, .glass-nav {
       </div>
       <section class="cv-ai-answer" data-cv-ai-answer hidden></section>
       <span class="cv-sr-only" data-cv-search-live></span>
-      <div class="lp-hero__examples" id="cv-q-hint">
-        <span class="t-note">検索の例</span>
+      <div class="lp-hero__examples" id="cv-q-examples" role="group" aria-label="検索の例">
+        <span class="t-note" aria-hidden="true">検索の例</span>
         <button type="button" class="lp-chip" data-cv-search-query="記録の下書き">記録の下書き</button>
         <button type="button" class="lp-chip" data-cv-search-query="導入前のレビュー">導入前のレビュー</button>
         <button type="button" class="lp-chip" data-cv-search-query="補助金">補助金</button>
-        <button type="button" class="lp-chip" data-cv-search-query="医療AIガバナンス研修">医療AIガバナンス研修</button>
-        <button type="button" class="lp-chip" data-cv-search-query="社会福祉法人">社会福祉法人</button>
       </div>
+    </div>
     </div>
     <div class="lp-hero__stage">
       <div class="hero-video-container" aria-hidden="true">
@@ -2408,8 +2409,8 @@ header.glass-nav, .glass-nav {
     <script src="assets/js/nav.js" defer></script>
     <script src="assets/js/reveal.js" defer></script>
     <script src="assets/js/cookie-consent.js" defer></script>
-    <script src="assets/search/site-search.js?v=20261205b" defer></script>
-    <script src="assets/js/hero-search.js?v=20261205b" defer></script>
+    <script src="assets/search/site-search.js?v=20261205c" defer></script>
+    <script src="assets/js/hero-search.js?v=20261205c" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const observer = new IntersectionObserver((entries) => {
@@ -2468,7 +2469,7 @@ header.glass-nav, .glass-nav {
                     /* ?v= は CDN エッジキャッシュ迂回用 (sw.js は edge で 4h キャッシュされるため、
                        SW 更新を即配布するには登録 URL 側で cache key を変える。sw.js の
                        CACHE_VERSION 更新時はここも同じ値に上げること) */
-                    navigator.serviceWorker.register('/sw.js?v=2.4.1', { updateViaCache: 'none' })
+                    navigator.serviceWorker.register('/sw.js?v=2.4.2', { updateViaCache: 'none' })
                         .then((registration) => {
                             console.log('[PWA] Service Worker registered:', registration.scope);
                             registration.update().catch(() => {});

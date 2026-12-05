@@ -3,8 +3,8 @@
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var INDEX_URL = '/assets/search/search-index.json?v=20261205a';
-  var CSS_URL = '/assets/search/site-search.css?v=20261205b';
+  var INDEX_URL = '/assets/search/search-index.json?v=20261205c';
+  var CSS_URL = '/assets/search/site-search.css?v=20261205c';
 
   /* 索引と site-search.css を、次のうち早い方で 1 回だけ読む:
      (a) 窓の中で focusin・pointerenter・touchstart・input が起きたとき、
@@ -73,7 +73,7 @@
     }
   }
 
-  // 窓の例文の入れ替え
+  // 窓の例文の入れ替え (各文は「例: 」を含めて短く。スマホの窓の幅に収める)
   function initHeroExamples() {
     var field = document.querySelector('.lp-hero__field');
     var ex = field && field.querySelector('[data-hero-example]');
@@ -81,12 +81,12 @@
     if (!field || !ex) return;
 
     var examples = [
-      '例: 記録の下書きを楽にしたい',
-      '例: ベンダーの提案を導入前に確かめたい',
-      '例: AI導入に使える補助金を知りたい',
-      '例: 職員向けの医療AIガバナンス研修',
-      '例: 社会福祉法人のAI導入',
-      '例: 導入実績を見たい'
+      '例: 記録の下書き',
+      '例: ベンダーの提案',
+      '例: AIの補助金',
+      '例: ガバナンス研修',
+      '例: 社会福祉法人',
+      '例: 導入実績'
     ];
     var idx = 0;
     ex.textContent = examples[0];
@@ -120,8 +120,78 @@
     }, 6000);
   }
 
+  // スマホで、結果の panel の上端を画面の上から 76px の所へ
+  function scrollToPanel() {
+    var panel = document.querySelector('[data-cv-search-panel]');
+    if (!panel || panel.hidden) return;
+    if (!window.matchMedia('(max-width: 767px)').matches) return;
+    var top = panel.getBoundingClientRect().top + window.pageYOffset - 76;
+    window.scrollTo({ top: top, behavior: reduce ? 'instant' : 'smooth' });
+  }
+
+  // 例の札の欄の出し入れ (CSS の :focus-within は使わない。Safari は button を押しても focus が移らないため)
+  function initExamplesPanel() {
+    var box = document.querySelector('.lp-hero__search');
+    var field = document.querySelector('.lp-hero__field');
+    var input = field && field.querySelector('[data-cv-search-input]');
+    var form = box && box.querySelector('form');
+    var panel = box && box.querySelector('[data-cv-search-panel]');
+    if (!box || !input || !form || !panel) return;
+
+    var open = function () {
+      // 入力欄が空で、結果の panel が hidden のときだけ
+      if (input.value === '' && panel.hidden) {
+        box.classList.add('is-examples-open');
+      }
+    };
+    var close = function () {
+      box.classList.remove('is-examples-open');
+    };
+
+    // 開く: 入力欄の focus、または窓の箱の中の pointerdown
+    input.addEventListener('focus', open, false);
+    box.addEventListener('pointerdown', open, false);
+
+    // 閉じる: 1 字以上入ったとき
+    input.addEventListener('input', function () {
+      if (input.value !== '') close();
+    }, false);
+    // 閉じる: 窓の箱の中の Escape
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    }, false);
+    // 閉じる: 窓の箱の外の pointerdown
+    document.addEventListener('pointerdown', function (e) {
+      if (!box.contains(e.target)) close();
+    }, false);
+    // 閉じる: 札が押されたとき (札の検索は site-search.js が受け持つ)
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('.lp-chip')) {
+        close();
+        setTimeout(scrollToPanel, 60);
+      }
+    }, false);
+    // 閉じる: フォームが送られたとき
+    form.addEventListener('submit', function () {
+      close();
+      setTimeout(scrollToPanel, 60);
+    }, false);
+    // 閉じる: focusout のうち、relatedTarget が null でなく、かつ箱の外のとき。
+    // relatedTarget が null のときは閉じない (Safari で札を押したとき。閉じると click が起きなくなる)
+    box.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !box.contains(e.relatedTarget)) close();
+    }, false);
+    // 結果の panel が開いている間は閉じておく
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!panel.hidden) close();
+      }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initLazySearch();
     initHeroExamples();
+    initExamplesPanel();
   });
 })();
