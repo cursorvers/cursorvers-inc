@@ -114,8 +114,12 @@ jobs:
           npm install --no-save @playwright/test
           npx playwright install --with-deps chromium
 
+      # 本番 (BASE_URL あり) で走れる試験だけを file で選ぶ。手元専用の 2 本
+      # (tests/hero-search.spec.js ・ tests/site-search.spec.js) は入れない。
+      # 前者は外への通信を止めるので本番の頁そのものが落ち、後者は本番に無い
+      # tests/fixtures/site-search/index.html を開く (run 47487979680 の 54 失敗)。
       - name: Run smoke tests against production
-        run: npx playwright test --retries=2
+        run: npx playwright test --retries=2 tests/build-id.spec.js tests/contact-form.spec.js tests/hero-mono.spec.js tests/news-embed.spec.js tests/top-smoke.spec.js
         env:
           BUILD_ID: ${{ needs.build.outputs.build_id }}
           BASE_URL: https://cursorvers.com/
