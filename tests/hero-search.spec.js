@@ -495,4 +495,23 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     });
     expect(bad).toEqual([]);
   });
+
+  test("頁を開くと例の字は「例: 」で始まり、後ろが examples の q のどれか 1 つと同じ", async ({ page }) => {
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => typeof window.CursorversSiteSearch !== "undefined");
+    await page.waitForFunction(() => {
+      const el = document.querySelector("#main [data-hero-example]");
+      return el && el.textContent.startsWith("例: ");
+    }, { timeout: 10000 });
+    const state = await page.evaluate(() => {
+      const text = document.querySelector("#main [data-hero-example]").textContent;
+      const qs = window.CursorversSiteSearch.config.examples.map((e) => e.q);
+      const rest = text.replace(/^例: /, "");
+      return { text, rest, qs };
+    });
+    expect(state.text).toMatch(/^例: /);
+    expect(state.rest, `字: ${state.text}`).not.toContain(",");
+    expect(state.qs, `字: ${state.text}`).toContain(state.rest);
+  });
 });

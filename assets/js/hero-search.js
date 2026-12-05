@@ -89,11 +89,9 @@
       '導入実績'
     ];
     var config = window.CursorversSiteSearch && window.CursorversSiteSearch.config;
-    var examples = [
-      (config && Array.isArray(config.examples) && config.examples.length)
-        ? config.examples.map(function (e) { return e.q; })
-        : fallback
-    ];
+    var examples = (config && Array.isArray(config.examples) && config.examples.length)
+      ? config.examples.map(function (e) { return e.q; })
+      : fallback;
     var idx = Math.floor(Math.random() * examples.length);
     ex.textContent = '例: ' + examples[idx];
     field.classList.add('has-example');
