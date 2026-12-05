@@ -8,6 +8,7 @@
     "test:lint-policy": "node --test scripts/lint-media-asset-policy.test.mjs",
     "test:turnstile-guard": "node --test scripts/inject-turnstile-sitekey.test.mjs",
     "test:contact-api": "node --experimental-strip-types --test scripts/contact-source.test.mjs",
+    "test:search-index": "node --test scripts/build-search-index.test.mjs",
     "test:smoke": "npx playwright test",
     "watch:css": "tailwindcss -i ./src/tailwind.css -o ./dist/tailwind.min.css --watch"
   },

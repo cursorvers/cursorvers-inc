@@ -141,6 +141,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="assets/search/site-search.css?v=20261205a">
+    <link rel="stylesheet" href="assets/css/hero-search.css?v=20261205a">
     <!-- renewal:end -->
     <style>
         :root { --c-azure-soft: #7FA3CC; }
@@ -985,358 +987,9 @@
         .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
     </style>
     <style>
-.hero-mono {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: #ffffff;
-  color: #111111;
-  isolation: isolate;
-  --hero-accent: #3E6FA8;
-}
-
-/* 背景の波の動画と、文字を読ませる白い膜 (cursorvers.jp から移した。2026-10-11) */
-.hero-video-container {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.hero-video {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  min-width: 100%;
-  min-height: 100%;
-  width: auto;
-  height: auto;
-  transform: translate(-50%, -50%);
-  object-fit: cover;
-}
-
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* 文字のある左は白を残し、右は波の色を出す (2026-10-11 user「色を褪せさせスギでは？」) */
-  /* 濃い白は文字の段 (右端は 1280 幅まで約 720px、1440 で 813px、1920 で 1055px) を必ず覆う */
-  background: linear-gradient(90deg, rgba(255,255,255,.90) 0%, rgba(255,255,255,.86) max(57%, 760px), rgba(255,255,255,.45) calc(max(57%, 760px) + 13%), rgba(255,255,255,.15) 100%);
-}
-@media (max-width: 767px) {
-  /* スマホは文字が全幅に広がるので、色を残しつつ均一に白をかける */
-  .hero-overlay { background: linear-gradient(180deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.76) 100%); }
-}
-
-.hero-mono__inner {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 128px clamp(24px, 6vw, 88px) 88px;
-}
-
-.hero-mono__copy {
-  max-width: 680px;
-}
-
-.hero-mono__kicker {
-  font-family: 'Manrope', 'Noto Sans JP', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .22em;
-  color: #2C5A8F;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 28px;
-  white-space: nowrap;
-}
-
-.hero-mono__rule {
-  display: inline-block;
-  width: 32px;
-  height: 2px;
-  background: var(--hero-accent);
-}
-
-.hero-mono__sep {
-  margin: 0 6px;
-  color: #9AA0A6;
-}
-
-/* 社名と区切りをまとめる箱。PC では箱を作らず、中身を従来どおり kicker の flex の並びに置く */
-.hero-mono__brand {
-  display: contents;
-}
-
-.hero-mono h1 {
-  font-family: 'Noto Sans JP', sans-serif;
-  font-weight: 800;
-  font-size: clamp(40px, 4.6vw, 72px);
-  line-height: 1.18;
-  letter-spacing: -.01em;
-  color: #111111;
-  margin: 0 0 28px;
-}
-
-.hero-mono h1 .nb {
-  display: inline-block;
-}
-
-.hero-mono--serif h1 {
-  font-family: 'Noto Serif JP', serif;
-  font-weight: 700;
-  letter-spacing: .04em;
-}
-
-.hero-mono__sub {
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.95;
-  color: #55595F;
-  margin: 0 0 40px;
-  max-width: 30em;
-}
-
-.hero-mono__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-}
-
-.hero-mono__primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 0 28px;
-  background: var(--hero-accent);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: .04em;
-  text-decoration: none;
-  border-radius: 999px;
-  transition: background-color .2s ease, transform .2s ease;
-}
-
-.hero-mono__primary:hover {
-  background: #2F5A8C;
-  transform: translateY(-1px);
-}
-
-.hero-mono__link {
-  color: #111111;
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: .35em;
-  text-decoration-thickness: 1px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-.hero-mono a:focus-visible,
-.hero-mono button:focus-visible {
-  outline: 3px solid #111111;
-  outline-offset: 4px;
-}
-
-.hero-mono__pause {
-  position: absolute;
-  z-index: 3;
-  right: clamp(16px, 3vw, 40px);
-  bottom: clamp(16px, 3vw, 32px);
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #111111;
-  border-radius: 999px;
-  background: rgba(255,255,255,.92);
-  color: #111111;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .04em;
-  cursor: pointer;
-}
-
-.hero-mono__pause::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 8px;
-  background:
-    linear-gradient(#111111, #111111) left center / 3px 10px no-repeat,
-    linear-gradient(#111111, #111111) right center / 3px 10px no-repeat;
-}
-
-/* 再生の印は右向きの三角 (clip-path で切り抜く) */
-.hero-mono__pause[data-state="paused"]::before {
-  background: #111111;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-/* 文字が順に現れる動き (h1 は動かさない) */
-.hero-mono__kicker {
-  animation: hero-in .8s cubic-bezier(.2,.7,.2,1) 0s both;
-}
-
-.hero-mono__sub {
-  animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .3s both;
-}
-
-.hero-mono__ctas {
-  animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .45s both;
-}
-
-/* 英文の 1 行 (海外の審査員向け)。副題の下に寄せ、日本語より小さく薄くする */
-.hero-mono__en {
-  font-size: 13px;
-  line-height: 1.6;
-  color: #5B6067;
-  max-width: 48em;
-  margin: -26px 0 36px;
-  animation: hero-in .8s cubic-bezier(.2,.7,.2,1) .38s both;
-}
-@media (min-width: 768px) {
-  .hero-mono__en { font-size: 14px; margin: -30px 0 40px; }
-}
-@media (max-width: 767px) {
-  .hero-mono__en { font-size: 12px; margin: -16px 0 24px; }
-}
 /* 各セクションの見出しの直下に添える英文の 1 行 */
 .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
-
-/* PC の文字を大きくする (2026-10-11 user 指示)。スマホは下の @media (max-width: 767px) の指定のまま */
-@media (min-width: 768px) {
-  .hero-mono__copy { max-width: 880px; }
-  .hero-mono__kicker { font-size: 14px; margin-bottom: 32px; }
-  .hero-mono__rule { width: 40px; }
-  .hero-mono h1 { font-size: clamp(46px, 5.6vw, 88px); margin-bottom: 32px; }
-  .hero-mono__sub { font-size: clamp(17px, 1.55vw, 22px); margin-bottom: 44px; }
-  .hero-mono__primary { min-height: 64px; padding: 0 34px; font-size: 18px; }
-  .hero-mono__link { font-size: 17px; }
-}
-
-@keyframes hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-mono *,
-  .hero-mono {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .hero-mono {
-    /* 見出しを置く帯の高さ。3D の模型を置いていたころは clamp(260px, 38svh, 360px)。
-       背景が全面の動画になり模型の帯が要らなくなったため、見出しと説明文の間が空きすぎないよう詰める (2026-10-11) */
-    --hero-stage: clamp(230px, 30svh, 260px);
-    --hero-mid: calc(80px + (var(--hero-stage) - 80px) / 2);
-    --hero-shift: 14px;
-    min-height: 0;
-    display: block;
-  }
-
-  .hero-mono__inner {
-    position: static;
-    padding: var(--hero-stage) 20px 40px;
-  }
-  /* cookie bar が表示されている間は CTA が帯に覆われるため、下の余白を広げる */
-  body:has(> #cookie-bar) .hero-mono__inner {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-
-  .hero-mono__copy {
-    position: static;
-  }
-
-  .hero-mono h1 {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    top: calc(var(--hero-mid) + var(--hero-shift));
-    transform: translateY(-50%);
-    margin: 0;
-    text-align: center;
-    z-index: 2;
-    font-size: clamp(34px, 9.6vw, 44px);
-  }
-
-  /* スマホではヘッダーのロゴに CURSORVERS があるので、kicker は線と社名を隠して 1 行にする (2026-10-09 user 選択) */
-  .hero-mono__rule,
-  .hero-mono__brand {
-    display: none;
-  }
-
-  .hero-mono__kicker {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    top: calc(var(--hero-mid) + var(--hero-shift) - 10px);
-    /* 登場アニメーション (hero-in) の transform に上書きされないよう translate で指定する */
-    translate: 0 calc(-100% - (clamp(34px, 9.6vw, 44px) * 1.18) / 2);
-    z-index: 2;
-    margin: 0;
-    justify-content: center;
-    text-align: center;
-    font-size: 11px;
-    letter-spacing: .14em;
-    flex-wrap: wrap;
-    row-gap: 6px;
-    white-space: normal;
-  }
-
-  .hero-mono__sub {
-    font-size: 15px;
-    margin-bottom: 28px;
-    margin-top: 20px;
-  }
-
-  .hero-mono__primary {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .hero-mono__ctas {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero-mono__link {
-    justify-content: center;
-    margin-top: 0;
-  }
-
-  /* スマホではヒーローの右下に小さく、少し透かす (押せる高さ 36px は保つ) */
-  .hero-mono__pause {
-    top: auto;
-    bottom: 12px;
-    right: 12px;
-    min-height: 36px;
-    padding: 0 12px;
-    font-size: 12px;
-    border-color: rgba(17,17,17,.4);
-    background: rgba(255,255,255,.7);
-  }
-}
 
 header.glass-nav, .glass-nav {
   background: rgba(255,255,255,.92) !important;
@@ -1663,33 +1316,62 @@ header.glass-nav, .glass-nav {
         </div>
     </header>
 
-    <!-- Hero Section (2026-10-08 に V5 から刷新。白地に黒文字、差し色 1 つ)。
-         背景は波の動画に白い膜を重ねたもの (2026-10-11 に 3D の街並みから替えた。3D は cursorvers.jp へ移した)。
-         動画は自サイトの hero_v13_mobile.mp4 (960×540、約 3.6MiB) と hero_v13_pc.mp4 (1920×1080、約 11.1MiB。Pexels 3571264 の 2560×1440 原本から 2 パスで作り直した。Cloudflare Pages は 1 ファイル 25MiB まで) (CSP の media-src 'self')。差し替えるときはファイル名の版を上げる (AGENTS.md R1・R2)。
-         型は scripts/lint-media-asset-policy.mjs の R6〜R8 (iPhone Safari の自動再生): <source> を使わず src を直接指定し、直後の script で再生を確実にする。
-         一時停止のボタンあり (WCAG 2.2.2)。reduced-motion では再生せず静止画のまま。
-         フェイルセーフ: JS や動画が失敗しても、静止画 (poster) と文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
-    <section id="main" class="hero-mono" aria-labelledby="hero-title">
-  <div class="hero-video-container" aria-hidden="true">
-    <video class="hero-video" data-hero-video autoplay muted loop playsinline webkit-playsinline preload="auto"
-      src="hero_v13_mobile.mp4" data-src-mobile="hero_v13_mobile.mp4" data-src-desktop="hero_v13_pc.mp4"
-      poster="assets/video/hero-wave-poster.jpg"></video>
-    <noscript><style>#main .hero-video { display: none; } #main .hero-video-container { background: url("assets/video/hero-wave-poster.jpg") center / cover no-repeat; }</style></noscript>
-    <div class="hero-overlay"></div>
-  </div>
-  <div class="hero-mono__inner">
-    <div class="hero-mono__copy">
+    <!-- Hero Section (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びへ替えた。
+     白地に黒文字、差し色 1 つ。背景は波の動画 (2026-10-11 に 3D の街並みから替えた。3D は cursorvers.jp へ移した)。
+     動画は自サイトの hero_v13_mobile.mp4 (960×540、約 3.6MiB) と hero_v13_pc.mp4 (1920×1080、約 11.1MiB。Pexels 3571264 の 2560×1440 原本から 2 パスで作り直した。Cloudflare Pages は 1 ファイル 25MiB まで) (CSP の media-src 'self')。差し替えるときはファイル名の版を上げる (AGENTS.md R1・R2)。
+     型は scripts/lint-media-asset-policy.mjs の R6〜R8 (iPhone Safari の自動再生): <source> を使わず src を直接指定し、直後の script で再生を確実にする。
+     一時停止のボタンあり (WCAG 2.2.2)。reduced-motion では再生せず静止画のまま。
+     フェイルセーフ: JS や動画が失敗しても、静止画 (poster) と文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
+<section id="main" class="hero-mono lp-hero" aria-labelledby="hero-title">
+  <div class="lp-hero__frame">
+    <div class="lp-hero__copy">
       <p class="hero-mono__kicker"><span class="hero-mono__rule" aria-hidden="true"></span><span class="hero-mono__brand">CURSORVERS<span class="hero-mono__sep" aria-hidden="true">/</span></span>MEDICAL &amp; WELFARE AI PARTNER</p>
       <h1 id="hero-title"><span class="nb">AIに、</span><span class="nb">臨床の魂を</span></h1>
       <p class="hero-mono__sub jp-keep">医療機関・社会福祉法人の<wbr>AI導入を、<wbr>臨床経験のある<wbr>医師が設計し、<wbr>職員に定着するまで<wbr>伴走します。</p>
       <p lang="en" class="hero-mono__en">We help medical institutions and social-welfare corporations adopt AI. A physician with clinical experience designs the adoption process and supports staff as they put it into practice.</p>
-      <div class="hero-mono__ctas">
-        <a class="hero-mono__primary" href="contact.html" onclick="if (window.gtag) gtag('event', 'cta_click', { label: 'hero_cta_consult' })">無料壁打ちを予約（30分）<span aria-hidden="true">→</span></a>
-        <a class="hero-mono__link" href="#paths" onclick="if (window.gtag) gtag('event', 'cta_click', { label: 'hero_cta_paths' })">サービスを見る</a>
+    </div>
+    <div class="hero-mono__ctas lp-hero__ctas">
+      <a class="hero-mono__primary" href="contact.html" onclick="if (window.gtag) gtag('event', 'cta_click', { label: 'hero_cta_consult' })">無料壁打ちを予約（30分）<span aria-hidden="true">→</span></a>
+      <a class="hero-mono__link" href="#paths" onclick="if (window.gtag) gtag('event', 'cta_click', { label: 'hero_cta_paths' })">サービスを見る</a>
+    </div>
+    <div class="lp-hero__search cv-search" data-cv-search>
+      <form class="cv-search__form" role="search" action="/" autocomplete="off">
+        <label class="cv-sr-only" for="cv-q">サイト内を検索</label>
+        <div class="cv-search__box">
+          <div class="lp-hero__field">
+            <input class="cv-search__input" id="cv-q" name="q" type="search" data-cv-search-input enterkeyhint="search" autocomplete="off" placeholder="お探しのことを入力" aria-describedby="cv-q-hint">
+            <span class="lp-hero__example" data-hero-example aria-hidden="true"></span>
+          </div>
+          <button class="cv-search__submit" type="submit">検索</button>
+        </div>
+      </form>
+      <div class="cv-search__panel" data-cv-search-panel hidden>
+        <p class="cv-search__count" data-cv-search-count aria-live="polite"></p>
+        <ul class="cv-search__list" id="cv-search-list" data-cv-search-list role="listbox" aria-label="検索結果"></ul>
+        <div class="cv-search__no" data-cv-search-no hidden></div>
+      </div>
+      <section class="cv-ai-answer" data-cv-ai-answer hidden></section>
+      <span class="cv-sr-only" data-cv-search-live></span>
+      <div class="lp-hero__examples" id="cv-q-hint">
+        <span class="t-note">検索の例</span>
+        <button type="button" class="lp-chip" data-cv-search-query="記録の下書き">記録の下書き</button>
+        <button type="button" class="lp-chip" data-cv-search-query="導入前のレビュー">導入前のレビュー</button>
+        <button type="button" class="lp-chip" data-cv-search-query="補助金">補助金</button>
+        <button type="button" class="lp-chip" data-cv-search-query="医療AIガバナンス研修">医療AIガバナンス研修</button>
+        <button type="button" class="lp-chip" data-cv-search-query="社会福祉法人">社会福祉法人</button>
       </div>
     </div>
+    <div class="lp-hero__stage">
+      <div class="hero-video-container" aria-hidden="true">
+        <video class="hero-video" data-hero-video autoplay muted loop playsinline webkit-playsinline preload="auto"
+          src="hero_v13_mobile.mp4" data-src-mobile="hero_v13_mobile.mp4" data-src-desktop="hero_v13_pc.mp4"
+          poster="assets/video/hero-wave-poster.jpg"></video>
+        <noscript><style>#main .hero-video { display: none; } #main .hero-video-container { background: url("assets/video/hero-wave-poster.jpg") center / cover no-repeat; }</style></noscript>
+        <div class="hero-overlay"></div>
+      </div>
+      <button type="button" lang="en" class="hero-mono__pause" id="heroPause" aria-pressed="false" data-state="playing" hidden>Pause</button>
+    </div>
   </div>
-  <button type="button" lang="en" class="hero-mono__pause" id="heroPause" aria-pressed="false" data-state="playing" hidden>Pause</button>
   <script>
   /* 背景動画の再生 (iPhone Safari の自動再生を確実にする。AGENTS.md R6・R7) と一時停止 (WCAG 2.2.2)。
      reduced-motion では再生せず Play を出す。ボタンで止めたら、再訪やタップで勝手に再生し直さない */
@@ -2727,6 +2409,8 @@ header.glass-nav, .glass-nav {
     <script src="assets/js/nav.js" defer></script>
     <script src="assets/js/reveal.js" defer></script>
     <script src="assets/js/cookie-consent.js" defer></script>
+    <script src="assets/search/site-search.js?v=20261205a" defer></script>
+    <script src="assets/js/hero-search.js?v=20261205a" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const observer = new IntersectionObserver((entries) => {
@@ -2785,7 +2469,7 @@ header.glass-nav, .glass-nav {
                     /* ?v= は CDN エッジキャッシュ迂回用 (sw.js は edge で 4h キャッシュされるため、
                        SW 更新を即配布するには登録 URL 側で cache key を変える。sw.js の
                        CACHE_VERSION 更新時はここも同じ値に上げること) */
-                    navigator.serviceWorker.register('/sw.js?v=2.3.0', { updateViaCache: 'none' })
+                    navigator.serviceWorker.register('/sw.js?v=2.4.0', { updateViaCache: 'none' })
                         .then((registration) => {
                             console.log('[PWA] Service Worker registered:', registration.scope);
                             registration.update().catch(() => {});

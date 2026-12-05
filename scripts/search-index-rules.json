@@ -1,0 +1,38 @@
+{
+  "version": "2026-12-05",
+  "note": "検索の索引に入れる外の一次情報 (題名と URL だけ) の規則。URL に当たる規則のうち prefix が最も長いものを使う。当たらない URL は外す。",
+  "externalSources": [
+    { "prefix": "https://cursorvers.jp/", "include": true, "type": "自社の頁", "reason": "自社のもう 1 つのサイト" },
+    { "prefix": "https://note.com/nice_wren7963", "include": true, "type": "資料", "reason": "自社が公開している記事 (サイトの header の「ジャーナル」)" },
+    { "prefix": "https://health-isac-japan.jp/orgmember/", "include": true, "type": "公式の登録", "title": "Health ISAC Japan 会員一覧", "reason": "協賛会員の一覧" },
+    { "prefix": "https://health-isac-japan.jp/2026/10/03/202610-1/", "include": true, "type": "公式の発表", "reason": "登壇の告知" },
+    { "prefix": "https://health-isac-japan.jp/wp-content/uploads/2026/10/hijss_2606.pdf", "include": true, "type": "公式の発表", "reason": "登壇の告知の資料" },
+    { "prefix": "https://mspo.org/jsmsp/3rdjsmsp/program/", "include": true, "type": "公式の発表", "reason": "学会のプログラム" },
+    { "prefix": "https://youtu.be/3ozNHNiTkTw", "include": true, "type": "資料", "reason": "当社の者が出演した動画 (お知らせ 2026-12-04 の頁から link)" },
+
+    { "prefix": "https://app.cursorvers.jp/", "include": false, "reason": "申し込みの画面で、説明の頁でない" },
+    { "prefix": "https://cursorvers.com/", "include": false, "reason": "索引に入れた自社の頁そのもの (canonical)" },
+    { "prefix": "https://cursorversweb.vercel.app/", "include": false, "reason": "自社の domain でなく、出どころを確かめられない" },
+    { "prefix": "https://x.com/", "include": false, "reason": "SNS の投稿は扱わない" },
+    { "prefix": "https://g-gen.co.jp/", "include": false, "reason": "相手の会社の頁で、当社の発表でない" },
+    { "prefix": "https://asclepath.com/", "include": false, "reason": "相手の会社の頁で、当社の発表でない" },
+    { "prefix": "https://www.sirius-ta.com/", "include": false, "reason": "相手の会社の頁で、当社の発表でない" },
+    { "prefix": "https://www.nvidia.com/", "include": false, "reason": "制度の説明の頁で、当社の採択を示す頁でない" },
+    { "prefix": "https://claude.com/", "include": false, "reason": "制度の説明の頁で、当社の採択を示す頁でない" },
+    { "prefix": "https://aws.amazon.com/", "include": false, "reason": "制度の説明の頁で、当社の採択を示す頁でない" },
+    { "prefix": "https://health-isac-japan.jp/", "include": false, "reason": "催し・団体の top で、当社のことを書いた頁でない" },
+    { "prefix": "https://mspo.org/", "include": false, "reason": "催し・団体の top で、当社のことを書いた頁でない" },
+    { "prefix": "https://site2.convention.co.jp/", "include": false, "reason": "催し・団体の top で、当社のことを書いた頁でない" },
+    { "prefix": "https://dxairunnerexpo2026.cloudwin.co.jp/", "include": false, "reason": "催し・団体の top で、当社のことを書いた頁でない" },
+    { "prefix": "https://www.mhlw.go.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://www.meti.go.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://www.hokeniryo.metro.tokyo.lg.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://www.fukushi.metro.tokyo.lg.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://www.fukushizaidan.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://it-shien.smrj.go.jp/", "include": false, "reason": "公的な頁だが、当社のことでない (指針・制度)" },
+    { "prefix": "https://tools.google.com/", "include": false, "reason": "当社のことでない (道具)" },
+    { "prefix": "https://forms.gle/", "include": false, "reason": "当社のことでない (入力の画面)" },
+    { "prefix": "https://fonts.googleapis.com/", "include": false, "reason": "字体を読むための道具で、当社のことでない" },
+    { "prefix": "https://fonts.gstatic.com/", "include": false, "reason": "字体を読むための道具で、当社のことでない" }
+  ]
+}

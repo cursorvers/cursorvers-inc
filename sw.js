@@ -1,5 +1,5 @@
 // Service Worker for Cursorvers PWA
-const CACHE_VERSION = '2.3.0'; // Updated: 2026-10-11 - トップの再構成に合わせて CSS を作り直した。activate で消すのを自サイトの旧版だけにした。2.2.10: ヒーローの一時停止ボタンを英語表記 (Pause / Play) に
+const CACHE_VERSION = '2.4.0'; // Updated: 2026-12-05 - ヒーローを作り直し、検索の窓を足した。2.3.0: 2026-10-11 - トップの再構成に合わせて CSS を作り直した。activate で消すのを自サイトの旧版だけにした。2.2.10: ヒーローの一時停止ボタンを英語表記 (Pause / Play) に
 const CACHE_PREFIX = 'cursorvers-v';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
@@ -11,6 +11,10 @@ const STATIC_CACHE = [
   '/assets/js/nav.js',
   '/assets/js/reveal.js',
   '/assets/js/cookie-consent.js',
+  '/assets/search/site-search.css?v=20261205a',
+  '/assets/css/hero-search.css?v=20261205a',
+  '/assets/search/site-search.js?v=20261205a',
+  '/assets/js/hero-search.js?v=20261205a',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
