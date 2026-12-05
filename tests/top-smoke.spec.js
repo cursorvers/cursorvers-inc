@@ -12,6 +12,18 @@ function siteOrigin() {
   return new URL(process.env.BASE_URL || "http://127.0.0.1:" + (process.env.PLAYWRIGHT_PORT || 4173)).origin;
 }
 
+/**
+ * pathname を頁の単位に揃える。本番は .html の頁を拡張子なしへ 308 で付け替える (/contact.html → /contact) ので、
+ * 索引の link (.html 付き) と移った先 (/x) を比べる前に両方へかける。末尾の .html と、/index ・ /index.html (どちらも / と同じ頁) を除く。
+ */
+function pagePath(pathname) {
+  let p = pathname;
+  if (p !== "/") {
+    p = p.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/index$/, "/");
+  }
+  return p;
+}
+
 /** 外へ出さず、/api/** は 404 で止める。GET 以外の要求を posts に積んで返す。 */
 async function guard(page) {
   const origin = siteOrigin();
@@ -118,15 +130,17 @@ test.describe("トップの smoke (本番でも手元でも走る)", () => {
     });
     expect(first.sameOrigin, `href: ${first.href}`).toBe(true);
     expect(first.href).toMatch(/^\/[^/]/);
-    const target = new URL(first.href, siteOrigin()).pathname;
-    await Promise.all([
+    const target = pagePath(new URL(first.href, siteOrigin()).pathname);
+    const [landed] = await Promise.all([
       page.waitForNavigation({ waitUntil: "domcontentloaded" }),
       page.evaluate(() => {
         document.querySelector('#main [data-cv-search-list] [role="option"] a').click();
       }),
     ]);
-    expect(new URL(page.url()).pathname).toBe(target);
+    // host は完全一致、pathname は .html を外してから完全一致 (前方一致にしない)
     expect(new URL(page.url()).host).toBe(new URL(siteOrigin()).host);
+    expect(pagePath(new URL(page.url()).pathname)).toBe(target);
+    expect(landed.status()).toBe(200);
     expect(posts).toEqual([]);
   });
 
