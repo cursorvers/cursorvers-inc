@@ -1,6 +1,6 @@
 /*
  * お知らせの個別の頁 (news/*.html) だけが読む共通の決まり。
- * 縦の間隔を 3 段 (小・中・大) にそろえ、題名の字の大きさを全頁で 1 つの決まりにする。
+ * 縦の間隔を 3 段 (小・中・大) と帯の頭の上の余白にそろえ、題名の字の大きさを全頁で 1 つの決まりにする。
  * 値を変えたら、news/*.html の ?v= をそろえて上げる。
  */
 
@@ -10,14 +10,15 @@
   --nd-d: 0.875rem;  /* 日付の行から題名まで (14px) */
   --nd-body: 4.25rem; /* 英語の行から本文の最初の枠まで、白い頭 (スマホ 68px) */
   --nd-body-band: 3rem; /* 英語の行から本文の最初の枠まで、帯の頭 (帯の内側の下を除く、スマホ 48px) */
-  --nd-m: 1.5rem;    /* 中: 頁の頭からパンくずまで (スマホ) */
-  --nd-l: 2.5rem;    /* 大: 背景のある帯の頭の内側の上下。本文の節と節の間 (mb-10 と h2 の上の余白) もこの値で、本文側はここでは変えない */
+  --nd-m: 2.75rem;   /* 白い頭の上の余白: header の下からパンくずまで (スマホ 44px) */
+  --nd-l: 2.5rem;    /* 大: 背景のある帯の頭の内側の下。本文の節と節の間 (mb-10 と h2 の上の余白) もこの値で、本文側はここでは変えない */
+  --nd-band-top: 3.25rem; /* 帯の内側の上の padding: header の下からパンくずまでの間を決める (スマホ 52px) */
   --nd-h1: clamp(1.375rem, 1rem + 1.25vw, 2.125rem); /* 題名: 22px〜34px */
 }
-@media (min-width: 768px) { .news-detail { --nd-m: 2rem; --nd-body: 5.5rem; --nd-body-band: 4.25rem; } }
+@media (min-width: 768px) { .news-detail { --nd-m: 3.5rem; --nd-band-top: 3.75rem; --nd-body: 5.5rem; --nd-body-band: 4.25rem; } }
 
 .news-detail .news-head { padding-top: var(--nd-m); padding-bottom: 0; }   /* 白い頭: 上は中、下は本文側の中に任せる */
-.news-detail .news-head--band { padding-top: var(--nd-l); padding-bottom: var(--nd-l); }   /* 背景のある帯の頭: 帯の内側の上下は大 */
+.news-detail .news-head--band { padding-top: var(--nd-band-top); padding-bottom: var(--nd-l); }   /* 背景のある帯の頭: 上は帯の頭の上の余白、帯の内側の下は大 */
 .news-detail .news-body { padding-top: var(--nd-body); padding-bottom: 3rem; }
 .news-detail .news-head--band + .news-body { padding-top: var(--nd-body-band); }
 @media (min-width: 768px) { .news-detail .news-body { padding-bottom: 4rem; } }
