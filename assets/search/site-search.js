@@ -52,6 +52,10 @@
     var seen = Object.create(null);
     return values.filter(function (v) { if (!v || seen[v]) return false; seen[v] = true; return true; });
   }
+  function hasTerm(q, t) {
+    if (t === compactText("本社")) return /(^|[^日])本社/.test(q);
+    return q.indexOf(t) !== -1;
+  }
 
   /* ---------- 同義語の束 ---------- */
   var synonymGroups = [
@@ -65,7 +69,8 @@
     ["問い合わせ", "相談", "連絡", "予約", "contact", "inquiry"],
     ["ガバナンス", "統制", "管理体制", "責任分界", "governance"],
     ["育成", "研修", "教育", "人材", "講習", "training", "education"],
-    ["会社", "会社情報", "会社概要", "所在地", "company"],
+    ["会社", "会社情報", "会社概要", "company"],
+    ["所在地", "住所", "本社", "本店", "address"],
     ["規約", "利用条件", "terms"],
     ["プライバシー", "個人情報", "privacy"],
     ["特商法", "特定商取引法", "表記"],
@@ -90,6 +95,7 @@
     { terms: ["連絡", "相談したい", "問い合わせ先", "問い合わせたい", "どこに相談"], url: "/contact.html" },
     { terms: ["最近", "最新", "新着", "直近", "新しい"], url: "/news.html" },
     { terms: ["代表", "代表者", "創業者", "社長", "founder", "どんな人"], url: "/message.html" },
+    { terms: ["所在地", "住所", "本社", "本店", "どこにある"], url: "/tokushoho.html" },
   ].map(function (g) { return { terms: unique(g.terms.map(compactText).filter(Boolean)), url: g.url }; });
 
   /* ---------- 問いの分類に使う語 ---------- */
@@ -164,7 +170,7 @@
     var concepts = [], used = [];
     if (!q) return concepts;
     compactGroups.forEach(function (group) {
-      var hits = group.filter(function (t) { return q.indexOf(t) !== -1; });
+      var hits = group.filter(function (t) { return hasTerm(q, t); });
       if (hits.length) { concepts.push(group); used = used.concat(hits); }
     });
     var candidates = [];
@@ -199,7 +205,7 @@
       score = cov >= W.heading && (Math.max(coverage(e.titleC, g), coverage(e.headingsC, g), coverage(e.summaryC, g)) >= 0.8) ? cov : 0;
     }
     preferGroups.forEach(function (g) {
-      if (e.url === g.url && g.terms.some(function (t) { return q.indexOf(t) !== -1; })) score += W.prefer;
+      if (e.url === g.url && g.terms.some(function (t) { return hasTerm(q, t); })) score += W.prefer;
     });
     return adjustScore(score, e, q);
   }
@@ -249,22 +255,18 @@
   }
 
   function isBroadOnly(concepts, q) {
-    if (!concepts.length) return false;
-    var covered = "";
-    var broadOnly = concepts.every(function (group) {
-      return group.every(function (t) { return broadGroups.indexOf(t) !== -1; });
-    });
-    if (!broadOnly) return false;
-    // 当たった語で覆われる字を数える (重なりは雑に数えるが十分)
+    if (concepts.length !== 1) return false;
+    var group = concepts[0];
+    if (!group.some(function (t) { return broadGroups.indexOf(t) !== -1; })) return false;
+    if (companyTerms.some(function (t) { return q.indexOf(t) !== -1; })) return false;
+    if (preferGroups.some(function (g) { return g.terms.some(function (t) { return hasTerm(q, t); }); })) return false;
     var hit = q.split("");
-    concepts.forEach(function (group) {
-      group.forEach(function (t) {
-        var i = q.indexOf(t);
-        if (i !== -1) { for (var k = 0; k < t.length; k += 1) hit[i + k] = ""; }
-      });
+    group.forEach(function (t) {
+      var i = q.indexOf(t);
+      if (i !== -1) { for (var k = 0; k < t.length; k += 1) hit[i + k] = ""; }
     });
-    covered = hit.join("");
-    return q.length - covered.length >= 4;
+    var covered = hit.join("");
+    return covered.length >= 4;
   }
   function isGeneralTopic(q) {
     if (companyTerms.some(function (t) { return q.indexOf(t) !== -1; })) return false;
@@ -378,6 +380,9 @@
     }
     return "cursorvers.com" + r.url.split("#")[0];
   }
+  function countAnnouncement(n) {
+    return "公開ページから " + n + " 件。下向きの矢印キーで選べます";
+  }
   function renderAiRegion(region, data, ctx) {
     clearChildren(region);
     region.setAttribute("aria-busy", "false");
@@ -396,7 +401,7 @@
     clearChildren(ctx.listEl);
     results.forEach(function (r, i) {
       var li = el("li", { id: ctx.baseId + "-option-" + i, class: "cv-search__option", role: "option", "aria-selected": "false" });
-      var attrs = { href: r.url, class: "cv-search__link", tabindex: "-1" };
+      var attrs = { href: r.url, class: "cv-search__link" };
       if (r.external) { attrs.target = "_blank"; attrs.rel = "noopener noreferrer"; }
       var a = el("a", attrs);
       a.appendChild(el("span", { class: "cv-search__title" }, r.title));
@@ -445,6 +450,7 @@
       renderResults(ctx, c.results);
       ctx.noEl.hidden = c.kind === "in_scope";
       if (c.kind !== "in_scope") renderGuide(ctx, c.kind, c.nearest, null);
+      else if (c.results.length) announce(ctx, countAnnouncement(c.results.length));
       ctx.panelEl.classList.toggle("is-open", !prefersReducedMotion());
     }
   }
@@ -545,7 +551,7 @@
     function onKey(e) {
       if (e.key === "ArrowDown") { e.preventDefault(); if (ctx.state === "closed") setState(ctx, "open", ctx.inputEl.value.trim()); else moveActive(ctx, 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(ctx, -1); }
-      else if (e.key === "Enter") { if (ctx.activeIndex >= 0 && ctx.state === "open") { e.preventDefault(); go(ctx); } }
+      else if (e.key === "Enter") { if (ctx.activeIndex >= 0 && (ctx.state === "open" || ctx.state === "answer")) { e.preventDefault(); go(ctx); } }
       else if (e.key === "Escape") { e.preventDefault(); if (ctx.state !== "closed") { setState(ctx, "closed", ""); ctx.inputEl.value = ""; } ctx.inputEl.focus(); }
     }
     inputEl.addEventListener("input", onInput);

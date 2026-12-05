@@ -235,7 +235,7 @@ export function collectExternalLinks(included) {
       if (!/^https:\/\//i.test(href.trim())) continue;
       const url = normalizeExternalUrl(href);
       if (!url) continue;
-      let text = collapse(stripTags(m[2])).replace(/↗\s*$/, '').trim();
+      let text = collapse(decodeEntities(stripTags(m[2]))).replace(/↗\s*$/, '').trim();
       if (!text) text = collapse(decodeEntities((attrs.match(/\baria-label=["']([^"']+)["']/i) || [])[1] || ''));
       if (!text) text = collapse(decodeEntities((attrs.match(/\btitle=["']([^"']+)["']/i) || [])[1] || ''));
       const rec = byUrl.get(url) || { url, texts: [], pages: [] };
