@@ -16,10 +16,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="format-detection" content="telephone=no">
     <title>Anthropic のスタートアップ支援プログラム「Claude Startup Program」に採択されました | Cursorvers</title>
-    <meta name="description" content="Cursorvers株式会社は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
+    <meta name="description" content="Cursorvers は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
     <link rel="canonical" href="https://cursorvers.com/news/2026-10-07-claude-startups.html">
     <meta property="og:title" content="「Claude Startup Program」に採択されました | Cursorvers">
-    <meta property="og:description" content="Cursorvers株式会社は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
+    <meta property="og:description" content="Cursorvers は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://cursorvers.com/news/2026-10-07-claude-startups.html">
     <meta property="og:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
@@ -27,7 +27,7 @@
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="「Claude Startup Program」に採択されました | Cursorvers">
-    <meta name="twitter:description" content="Cursorvers株式会社は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
+    <meta name="twitter:description" content="Cursorvers は、Anthropic が運営するスタートアップ支援プログラム「Claude Startup Program」に採択されました。">
     <meta name="twitter:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
 
     <!-- OGP -->
@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -82,11 +83,11 @@
         .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
         /* 見出しは「「Claude Startup Program」に」と「採択されました」の 2 行に保つ (2026-10-07 user 指示)。
            1 行目は約 14.3em あるので、本文の幅 (画面幅 - 48px、上限 768px) に収まる大きさまで下げる */
-        h1.hero-h1.h1-program { font-size: clamp(20px, calc((100vw - 48px) / 14.6), 52px); }
+        h1.hero-h1.h1-program { font-size: min(var(--nd-h1), calc((100vw - 48px) / 14.6)); }
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
     /* 冒頭: 暗い背景に写真のタイルを散らす (claude.com/programs/startups の雰囲気に合わせ、写真は自社の素材) */
-    .cs-hero { background: #141413; color: #FFFFFF; position: relative; overflow: hidden; padding: 64px 24px 56px; }
+    .cs-hero { background: #141413; color: #FFFFFF; position: relative; overflow: hidden; padding-left: 24px; padding-right: 24px; }
     .cs-hero-inner { position: relative; z-index: 1; max-width: 48rem; margin: 0 auto; text-align: center; }
     .cs-hero nav ol { justify-content: center; color: rgba(255, 255, 255, .6); }
     .cs-hero nav a { color: inherit; }
@@ -106,7 +107,7 @@
     .cs-strip img, .cs-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cs-tile { position: absolute; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(0, 0, 0, .4); }
     @media (min-width: 1400px) {
-        .cs-hero { min-height: 620px; display: flex; align-items: center; padding: 96px 24px; }
+        .cs-hero { display: flex; align-items: center; }
         .cs-hero-inner { width: 100%; }
         .cs-tiles { display: block; position: absolute; inset: 0; pointer-events: none; }
         .cs-strip { display: none; }
@@ -154,9 +155,9 @@
         </div>
     </header>
 
-    <main id="main" class="pt-24">
+    <main id="main" class="pt-24 news-detail">
         <!-- Article Header: 暗い背景 + 写真タイル (写真は自社の素材、Unsplash 由来の stock と自社の rnd 画像) -->
-        <section class="cs-hero">
+        <section class="cs-hero news-head news-head--band news-head--tiles">
             <div class="cs-tiles" aria-hidden="true">
                 <span class="cs-tile cs-tile--1"><img src="../images/stock-advisor-meeting.jpg" alt="" width="1200" height="787" decoding="async"></span>
                 <span class="cs-tile cs-tile--2"><img src="../images/stock-clinician-dashboard.jpg" alt="" width="1200" height="800" decoding="async"></span>
@@ -181,7 +182,7 @@
                     <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded">採択</span>
                 </div>
                 <h1 class="hero-h1 h1-program text-2xl md:text-3xl lg:text-4xl font-bold leading-tight"><span class="inline-block whitespace-nowrap">「Claude Startup Program」に</span><br><span class="inline-block">採択されました</span><span class="block mt-3 text-base md:text-lg cs-sub font-medium jp-keep">—&nbsp;Anthropic&nbsp;の<wbr>スタートアップ<wbr>支援プログラム</span></h1>
-<p lang="en" class="en-line en-line--dark" style="margin-top:0.75rem;">We have been selected for Anthropic's Claude Startup Program.</p>
+<p lang="en" class="en-line en-line--dark">We have been selected for Anthropic's Claude Startup Program.</p>
                 <div class="cs-strip" aria-hidden="true">
                     <span><img src="../images/rnd-governance.jpg" alt="" width="1280" height="720" decoding="async"></span>
                     <span><img src="../images/stock-advisor-meeting.jpg" alt="" width="1200" height="787" decoding="async"></span>
@@ -191,7 +192,7 @@
         </section>
 
         <!-- Article Body -->
-        <article class="py-12 md:py-16 px-6">
+        <article class="news-body px-6">
             <div class="max-w-3xl mx-auto">
 
 

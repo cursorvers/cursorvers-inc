@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -81,7 +82,7 @@
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
         /* 冒頭: 薄いアズールの背景に中央揃え。黒の背景はプログラム採択の記事だけに使う (2026-11-04 user 指示) */
-        .adv-hero { background: #EEF3F9; color: #111111; padding: 64px 24px 56px; }
+        .adv-hero { background: #EEF3F9; color: #111111; padding-left: 24px; padding-right: 24px; }
         .adv-hero-inner { max-width: 48rem; margin: 0 auto; text-align: center; }
         .adv-hero .adv-meta { justify-content: center; }
         .adv-hero nav ol { justify-content: center; color: #6B7280; }
@@ -97,14 +98,14 @@
         .adv-lockup-card .adv-lockup-cvr { height: 72px; width: auto; }
         .adv-lockup-card .adv-lockup-x { color: #9CA3AF; font-size: 20px; line-height: 1; }
         @media (min-width: 768px) { .adv-lockup-card { gap: 28px; padding: 20px 36px; } .adv-lockup-card .adv-lockup-cvr { height: 96px; } }
-        @media (min-width: 1024px) { .adv-hero { padding: 96px 48px; } }
+        @media (min-width: 1024px) { .adv-hero { padding-left: 48px; padding-right: 48px; } }
         .adv-lockup-asc { display:inline-flex; align-items:center; gap:10px; }
         .adv-lockup-asc-mark { height:50px; width:auto; }
         .adv-lockup-asc-name { font-weight:800; font-size:28px; letter-spacing:-.01em; color:#0B1B3F; line-height:1; }
         @media (min-width: 768px) { .adv-lockup-asc-mark { height:64px; } .adv-lockup-asc-name { font-size:36px; } }
         @media (max-width: 480px) { .adv-lockup-card { gap:14px; padding:12px 18px; } .adv-lockup-card .adv-lockup-cvr { height:56px; } .adv-lockup-asc { gap:7px; } .adv-lockup-asc-mark { height:38px; } .adv-lockup-asc-name { font-size:22px; } }
         @media (max-width: 359px) { .adv-lockup-card { gap:10px; padding:10px 14px; } .adv-lockup-card .adv-lockup-cvr { height:46px; } .adv-lockup-asc { gap:5px; } .adv-lockup-asc-mark { height:30px; } .adv-lockup-asc-name { font-size:18px; } }
-        .adv-hero h1.hero-h1.h1-advisory { font-size: clamp(20px, calc((100vw - 48px) / 17), 40px); line-height:1.35; word-break: keep-all; overflow-wrap: anywhere; }
+        .adv-hero h1.hero-h1.h1-advisory { font-size: min(var(--nd-h1), calc((100vw - 48px) / 17)); word-break: keep-all; overflow-wrap: anywhere; }
 </style>
 </head>
 
@@ -143,9 +144,9 @@
         </div>
     </header>
 
-    <main id="main" class="pt-24">
+    <main id="main" class="pt-24 news-detail">
         <!-- Article Header: 淡い青の背景に中央揃え (AWS Activate の記事と同じ配置)。先方ロゴは先方の承諾を得て使用 -->
-        <section class="adv-hero">
+        <section class="adv-hero news-head news-head--band">
             <div class="adv-hero-inner">
                 <!-- Breadcrumb -->
                 <nav aria-label="パンくずリスト" class="mb-6">
@@ -167,12 +168,12 @@
                     <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded">顧問</span>
                 </div>
                 <h1 class="hero-h1 h1-advisory font-bold leading-tight"><span class="inline-block">Asclepath株式会社の</span><br><span class="inline-block">AI&nbsp;ガバナンス顧問に<wbr>就任しました</span></h1>
-<p lang="en" class="en-line" style="margin-top:0.75rem;">Cursorvers has been appointed as AI governance advisor to Asclepath. This does not endorse or guarantee its products.</p>
+<p lang="en" class="en-line">Cursorvers has been appointed as AI governance advisor to Asclepath. This does not endorse or guarantee its products.</p>
             </div>
         </section>
 
         <!-- Article Body -->
-        <article class="py-12 md:py-16 px-6">
+        <article class="news-body px-6">
             <div class="max-w-3xl mx-auto">
 
                 <!-- Body Text -->
