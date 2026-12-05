@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -97,9 +98,9 @@
         </div>
     </header>
 
-    <main id="main" class="pt-24">
+    <main id="main" class="pt-24 news-detail">
         <!-- Article Header -->
-        <section class="bg-brand-gray py-16 md:py-20 px-6">
+        <section class="bg-brand-gray news-head news-head--band px-6">
             <div class="max-w-3xl mx-auto">
                 <!-- Breadcrumb -->
                 <nav aria-label="パンくずリスト" class="mb-6">
@@ -115,8 +116,8 @@
                     <time datetime="2026-02-18" class="text-sm text-gray-500 font-en">2026.02.18</time>
                     <span class="inline-block bg-flame/10 text-flame text-xs font-bold px-3 py-1 rounded">セキュリティ</span>
                 </div>
-                <h1 class="hero-h1 text-2xl md:text-3xl lg:text-4xl font-bold text-brand-black leading-tight">Health ISAC Japan の協賛会員として登録されました</h1>
-<p lang="en" class="en-line" style="margin-top:0.75rem;">We have registered as a sponsoring member of Health ISAC Japan.</p>
+                <h1 class="hero-h1 text-2xl md:text-3xl lg:text-4xl font-bold text-brand-black leading-tight">Health ISAC Japan の協賛会員として<wbr><span class="whitespace-nowrap">登録されました</span></h1>
+<p lang="en" class="en-line">We have registered as a sponsoring member of Health ISAC Japan.</p>
                 <div class="mt-8 md:mt-10 max-w-4xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" aria-label="Cursorvers と Health ISAC Japan の協賛会員登録">
                     <div class="h-2 bg-gradient-to-r from-flame via-slate-200 to-flame"></div>
                     <div class="px-6 py-8 md:px-12 md:py-10">
@@ -140,7 +141,7 @@
         </section>
 
         <!-- Article Body -->
-        <article class="py-12 md:py-16 px-6">
+        <article class="news-body px-6">
             <div class="max-w-3xl mx-auto">
 
                 <!-- Executive Summary -->
@@ -163,7 +164,7 @@
 
                     <h2 class="text-xl md:text-2xl font-bold text-brand-black mb-4 mt-10">参加の背景</h2>
                     <p>
-                        Cursorversは「医療AIの"産業医" — 提案前に、責任分界を整える」を掲げ、医療機関がAIを安全・適切に活用できるよう伴走支援を行っています。AIの導入を進める上で、サイバーセキュリティは切り離せない課題です。特に、AIシステムへの不正アクセスやデータ改ざん、サプライチェーン攻撃は、医療現場での信頼性を根底から揺るがすリスクとなります。
+                        当社は「医療AIの"産業医" — 提案前に、責任分界を整える」を掲げ、医療機関がAIを安全・適切に活用できるよう伴走支援を行っています。AIの導入を進める上で、サイバーセキュリティは切り離せない課題です。特に、AIシステムへの不正アクセスやデータ改ざん、サプライチェーン攻撃は、医療現場での信頼性を根底から揺るがすリスクとなります。
                     </p>
                     <p>
                         Health ISAC Japanに協賛会員として参加することで、医療分野の最新サイバー脅威情報を継続的に把握し、そのナレッジをガバナンス支援の現場に還元してまいります。「導入後も安全が続く」体制を、セキュリティ情報の面からも担保することがCursorversの責任と考えています。
@@ -174,12 +175,12 @@
                         サイバーセキュリティへの備えは、AIガバナンスの土台です。厚生労働省の「医療情報システムの安全管理に関するガイドライン」でも、医療機関のセキュリティ体制強化が強く求められています。しかし、専任のセキュリティ担当者を置くことが難しい中小規模の医療機関では、最新の脅威動向を把握し続けることは容易ではありません。
                     </p>
                     <p>
-                        Cursorversは今後、Health ISAC Japanを通じて得た情報を、医療機関向けのセキュリティ実務アドバイスや体制整備支援に活かしてまいります。AIの活用と安全の両立について、お気軽にご相談ください。
+                        当社は今後、Health ISAC Japanを通じて得た情報を、医療機関向けのセキュリティ実務アドバイスや体制整備支援に活かしてまいります。AIの活用と安全の両立について、お気軽にご相談ください。
                     </p>
 
                     <h2 class="text-xl md:text-2xl font-bold text-brand-black mb-4 mt-10">今後の取り組み</h2>
                     <p>
-                        Health ISAC Japanへの参加を起点に、Cursorversは以下の取り組みを強化します。
+                        Health ISAC Japanへの参加を起点に、当社は以下の取り組みを強化します。
                     </p>
                     <ul class="space-y-4 mb-6 list-none pl-0">
                         <li class="flex gap-3 items-start">
@@ -219,7 +220,7 @@
                 </section>
 
                 <!-- CTA Buttons -->
-                <div class="mt-12 flex flex-col sm:flex-row gap-4">
+                <div class="mt-12 flex flex-col sm:flex-row sm:justify-center gap-4">
                     <a href="../news.html" class="inline-flex items-center justify-center px-8 py-4 sm:min-w-[240px] bg-brand-black text-white font-bold rounded-full hover:bg-flame transition text-base cta-balanced-back">
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
                         お知らせ一覧に戻る

@@ -16,10 +16,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="format-detection" content="telephone=no">
     <title>「NVIDIA Inception」に採択されました | Cursorvers</title>
-    <meta name="description" content="Cursorvers株式会社は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
+    <meta name="description" content="Cursorvers は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
     <link rel="canonical" href="https://cursorvers.com/news/2026-10-17-nvidia-inception.html">
     <meta property="og:title" content="「NVIDIA Inception」に採択されました | Cursorvers">
-    <meta property="og:description" content="Cursorvers株式会社は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
+    <meta property="og:description" content="Cursorvers は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://cursorvers.com/news/2026-10-17-nvidia-inception.html">
     <meta property="og:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
@@ -27,7 +27,7 @@
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="「NVIDIA Inception」に採択されました | Cursorvers">
-    <meta name="twitter:description" content="Cursorvers株式会社は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
+    <meta name="twitter:description" content="Cursorvers は、NVIDIA の AI スタートアップ支援プログラム「NVIDIA Inception」に採択されました。">
     <meta name="twitter:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
 
     <!-- OGP -->
@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -82,9 +83,9 @@
         .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
         /* 見出しは「「NVIDIA Inception」に」と「採択されました」の 2 行に保つ。
            1 行目は約 11.1em (2026-10-17 実測) なので、本文の幅 (画面幅 - 48px、上限 768px) に収まる大きさまで下げる */
-        h1.hero-h1.h1-program { font-size: clamp(20px, calc((100vw - 48px) / 11.4), 52px); }
+        h1.hero-h1.h1-program { font-size: min(var(--nd-h1), calc((100vw - 48px) / 11.4)); }
         /* 冒頭: 暗い背景に緑のネットワーク (自社で描いた図。NVIDIA の画像は使わない) */
-        .nv-hero { background: linear-gradient(90deg, rgba(12, 12, 12, .94) 0%, rgba(12, 12, 12, .72) 42%, rgba(12, 12, 12, 0) 78%), url("../images/hero-network-green.svg") 72% center / cover no-repeat, #0C0C0C; color: #FFFFFF; padding: 64px 24px 56px; }
+        .nv-hero { background: linear-gradient(90deg, rgba(12, 12, 12, .94) 0%, rgba(12, 12, 12, .72) 42%, rgba(12, 12, 12, 0) 78%), url("../images/hero-network-green.svg") 72% center / cover no-repeat, #0C0C0C; color: #FFFFFF; padding-left: 24px; padding-right: 24px; }
         .nv-hero-inner { max-width: 72rem; margin: 0 auto; }
         .nv-hero-inner > * { max-width: 44rem; }
         .nv-hero nav ol { color: rgba(255, 255, 255, .6); }
@@ -97,7 +98,7 @@
         .nv-hero .nv-sub { color: rgba(255, 255, 255, .72); }
         .nv-hero a:focus-visible { outline-color: #FFFFFF; }
         @media (max-width: 1023px) { .nv-hero { background: linear-gradient(180deg, rgba(12, 12, 12, .2) 0%, rgba(12, 12, 12, .78) 100%), url("../images/hero-network-green.svg") 72% 30% / cover no-repeat, #0C0C0C; } }
-        @media (min-width: 1024px) { .nv-hero { min-height: 560px; display: flex; align-items: center; padding: 96px 48px; } .nv-hero-inner { width: 100%; } }
+        @media (min-width: 1024px) { .nv-hero { display: flex; align-items: center; padding-left: 48px; padding-right: 48px; } .nv-hero-inner { width: 100%; } }
         @media (max-width: 359px) { .nv-hero .nv-lockup img { height: 64px; } }
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
@@ -139,9 +140,9 @@
         </div>
     </header>
 
-    <main id="main" class="pt-24">
+    <main id="main" class="pt-24 news-detail">
         <!-- Article Header: 暗い背景 + 緑のネットワーク図 (自社で描いた図。images/hero-network-green.svg) -->
-        <section class="nv-hero">
+        <section class="nv-hero news-head news-head--band">
             <div class="nv-hero-inner">
                 <!-- Breadcrumb -->
                 <nav aria-label="パンくずリスト" class="mb-6">
@@ -163,12 +164,12 @@
                     <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded">採択</span>
                 </div>
                 <h1 class="hero-h1 h1-program text-2xl md:text-3xl lg:text-4xl font-bold leading-tight"><span class="inline-block whitespace-nowrap">「NVIDIA&nbsp;Inception」に</span><br><span class="inline-block">採択されました</span><span class="block mt-3 text-base md:text-lg nv-sub font-medium jp-keep">—&nbsp;NVIDIA&nbsp;の<wbr> AI&nbsp;スタートアップ<wbr>支援プログラム</span></h1>
-<p lang="en" class="en-line en-line--dark" style="margin-top:0.75rem;">Cursorvers has been accepted into NVIDIA Inception, NVIDIA's program for AI startups.</p>
+<p lang="en" class="en-line en-line--dark">Cursorvers has been accepted into NVIDIA Inception, NVIDIA's program for AI startups.</p>
             </div>
         </section>
 
         <!-- Article Body -->
-        <article class="py-12 md:py-16 px-6">
+        <article class="news-body px-6">
             <div class="max-w-3xl mx-auto">
 
 
@@ -211,12 +212,12 @@
                 <div class="article-body text-gray-700 jp-keep">
                     <h2 class="text-xl md:text-2xl font-bold text-brand-black mb-4 mt-10">プログラムについて</h2>
                     <p>
-                        Cursorvers株式会社は、<wbr>AI<wbr>スタートアップ<wbr>支援プログラム<wbr>「NVIDIA&nbsp;Inception」の<wbr>メンバーです。<wbr>NVIDIA&nbsp;Inception&nbsp;は、<wbr>NVIDIA&nbsp;の<wbr>プラットフォームと<wbr>エコシステムを<wbr>通じて<wbr> AI&nbsp;スタートアップを<wbr>支援する、<wbr>NVIDIA&nbsp;の<wbr>無料の<wbr>プログラムです。
+                        Cursorvers&nbsp;は、<wbr>AI<wbr>スタートアップ<wbr>支援プログラム<wbr>「NVIDIA&nbsp;Inception」の<wbr>メンバーです。<wbr>NVIDIA&nbsp;Inception&nbsp;は、<wbr>NVIDIA&nbsp;の<wbr>プラットフォームと<wbr>エコシステムを<wbr>通じて<wbr> AI&nbsp;スタートアップを<wbr>支援する、<wbr>NVIDIA&nbsp;の<wbr>無料の<wbr>プログラムです。
                     </p>
 
                     <h2 class="text-xl md:text-2xl font-bold text-brand-black mb-4 mt-10">Cursorvers&nbsp;の立場</h2>
                     <p>
-                        Cursorvers&nbsp;は<wbr>「医療AIの<wbr>&quot;産業医&quot;&nbsp;—<wbr>提案前に、<wbr>責任分界を<wbr>整える」を<wbr>掲げ、<wbr>医療機関の<wbr>導入判断と<wbr>ベンダーの<wbr>提案品質を<wbr>精査する<wbr>第三者機関として<wbr>活動しています。
+                        当社は<wbr>「医療AIの<wbr>&quot;産業医&quot;&nbsp;—<wbr>提案前に、<wbr>責任分界を<wbr>整える」を<wbr>掲げ、<wbr>医療機関の<wbr>導入判断と<wbr>ベンダーの<wbr>提案品質を<wbr>精査する<wbr>第三者機関として<wbr>活動しています。
                     </p>
                     <p>
                         本プログラムへの<wbr>採択は、<wbr>NVIDIA&nbsp;による<wbr>製品の<wbr>評価や、<wbr>特定の<wbr>AIベンダー・<wbr>製品の<wbr>推奨を<wbr>意味する<wbr>ものではありません。<wbr>医療機関向けの<wbr>レビューは、<wbr>これまでどおり<wbr>製品中立の<wbr>立場で<wbr>行います。

@@ -16,10 +16,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="format-detection" content="telephone=no">
     <title>「AWS Activate」（Founders）に採択されました | Cursorvers</title>
-    <meta name="description" content="Cursorvers株式会社は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
+    <meta name="description" content="Cursorvers は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
     <link rel="canonical" href="https://cursorvers.com/news/2026-10-20-aws-activate.html">
     <meta property="og:title" content="「AWS Activate」（Founders）に採択されました | Cursorvers">
-    <meta property="og:description" content="Cursorvers株式会社は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
+    <meta property="og:description" content="Cursorvers は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://cursorvers.com/news/2026-10-20-aws-activate.html">
     <meta property="og:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
@@ -27,7 +27,7 @@
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="「AWS Activate」（Founders）に採択されました | Cursorvers">
-    <meta name="twitter:description" content="Cursorvers株式会社は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
+    <meta name="twitter:description" content="Cursorvers は、Amazon Web Services（AWS）のスタートアップ支援プログラム「AWS Activate」（Founders）に採択され、AWSクレジットの提供と、技術・事業面の支援を受けています。">
     <meta name="twitter:image" content="https://cursorvers.com/images/og-cursorvers-logo.jpg">
 
     <!-- OGP -->
@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -83,9 +84,9 @@
         /* 日本語の改行: <wbr> の位置と空白でだけ折り返す (AGENTS.md「日本語の改行」) */
         .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
         /* 見出しは「「AWS Activate」に」と「採択されました」の 2 行に保つ (NVIDIA の記事と同じ形) */
-        h1.hero-h1.h1-program { font-size: clamp(20px, calc((100vw - 48px) / 11.4), 52px); }
+        h1.hero-h1.h1-program { font-size: min(var(--nd-h1), calc((100vw - 48px) / 11.4)); }
         /* 冒頭: 暗い背景に中央揃え (Claude の記事と同じ)。背景の絵は置かない */
-        .aws-hero { background: #0C0C0C; color: #FFFFFF; padding: 64px 24px 56px; }
+        .aws-hero { background: #0C0C0C; color: #FFFFFF; padding-left: 24px; padding-right: 24px; }
         .aws-hero-inner { max-width: 48rem; margin: 0 auto; text-align: center; }
         .aws-hero .aws-meta { justify-content: center; }
         .aws-hero nav ol { justify-content: center; color: rgba(255, 255, 255, .6); }
@@ -103,7 +104,7 @@
         .aws-lockup-card .aws-lockup-x { color: #9CA3AF; font-size: 20px; line-height: 1; }
         .aws-lockup-card .aws-lockup-aws { height: 28px; width: auto; }
         @media (min-width: 768px) { .aws-lockup-card { gap: 28px; padding: 20px 36px; } .aws-lockup-card .aws-lockup-cvr { height: 96px; } .aws-lockup-card .aws-lockup-aws { height: 34px; } }
-        @media (min-width: 1024px) { .aws-hero { padding: 96px 48px; } }
+        @media (min-width: 1024px) { .aws-hero { padding-left: 48px; padding-right: 48px; } }
         @media (max-width: 359px) { .aws-lockup-card { gap: 14px; padding: 12px 18px; } .aws-lockup-card .aws-lockup-cvr { height: 56px; } .aws-lockup-card .aws-lockup-aws { height: 22px; } }
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
@@ -145,9 +146,9 @@
         </div>
     </header>
 
-    <main id="main" class="pt-24">
+    <main id="main" class="pt-24 news-detail">
         <!-- Article Header: 暗い背景に中央揃え。AWS Activate のロゴは AWS Activate ロゴ ガイドライン (aws.amazon.com/ru/activate/logo-guidelines/、2021-06-18 更新) に沿い、公式の画像を無改変で使う -->
-        <section class="aws-hero">
+        <section class="aws-hero news-head news-head--band">
             <div class="aws-hero-inner">
                 <!-- Breadcrumb -->
                 <nav aria-label="パンくずリスト" class="mb-6">
@@ -169,12 +170,12 @@
                     <span class="inline-block bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded">採択</span>
                 </div>
                 <h1 class="hero-h1 h1-program text-2xl md:text-3xl lg:text-4xl font-bold leading-tight"><span class="inline-block whitespace-nowrap">「AWS&nbsp;Activate」に</span><br><span class="inline-block">採択されました</span><span class="block mt-3 text-base md:text-lg aws-sub font-medium jp-keep">—&nbsp;Amazon&nbsp;Web&nbsp;Services<wbr>（AWS）の<wbr>スタートアップ<wbr>支援プログラム<wbr>（Founders）</span></h1>
-<p lang="en" class="en-line en-line--dark" style="margin-top:0.75rem;">Cursorvers has been accepted into AWS Activate (Founders), the startup program of Amazon Web Services (AWS), and receives AWS credits and technical and business support.</p>
+<p lang="en" class="en-line en-line--dark">Cursorvers has been accepted into AWS Activate (Founders), the startup program of Amazon Web Services (AWS), and receives AWS credits and technical and business support.</p>
             </div>
         </section>
 
         <!-- Article Body -->
-        <article class="py-12 md:py-16 px-6">
+        <article class="news-body px-6">
             <div class="max-w-3xl mx-auto">
 
                 <!-- Official Site Link Card (text only; AWS for Startups の総合ページ。aws.amazon.com/activate もここへ転送される。説明はページの "technical guidance, business mentorship, and go-to-market resources" に基づく、2026-10-20) -->
@@ -221,13 +222,13 @@
                         AWS&nbsp;Activate&nbsp;は、<wbr>Amazon&nbsp;Web&nbsp;Services<wbr>（AWS）が<wbr>スタートアップ向けに<wbr>提供している<wbr>支援プログラムです。
                     </p>
                     <p>
-                        Cursorvers株式会社は、<wbr>Amazon&nbsp;Web&nbsp;Services<wbr>（AWS）の<wbr>スタートアップ<wbr>支援プログラム<wbr>「AWS&nbsp;Activate」<wbr>（Founders）に<wbr>採択され、<wbr>AWS<wbr>クレジットの<wbr>提供と、<wbr>技術・<wbr>事業面の<wbr>支援を<wbr>受けています。
+                        Cursorvers&nbsp;は、<wbr>Amazon&nbsp;Web&nbsp;Services<wbr>（AWS）の<wbr>スタートアップ<wbr>支援プログラム<wbr>「AWS&nbsp;Activate」<wbr>（Founders）に<wbr>採択され、<wbr>AWS<wbr>クレジットの<wbr>提供と、<wbr>技術・<wbr>事業面の<wbr>支援を<wbr>受けています。
                     </p>
                     <p lang="en" class="en-line">Cursorvers Inc. has been accepted into AWS Activate (Founders), the startup program of Amazon Web Services (AWS), and receives AWS credits and technical and business support.</p>
 
                     <h2 class="text-xl md:text-2xl font-bold text-brand-black mb-4 mt-10">Cursorvers&nbsp;の立場</h2>
                     <p>
-                        Cursorvers&nbsp;は<wbr>「医療AIの<wbr>&quot;産業医&quot;&nbsp;—<wbr>提案前に、<wbr>責任分界を<wbr>整える」を<wbr>掲げ、<wbr>医療機関の<wbr>導入判断と<wbr>ベンダーの<wbr>提案品質を<wbr>精査する<wbr>第三者機関として<wbr>活動しています。
+                        当社は<wbr>「医療AIの<wbr>&quot;産業医&quot;&nbsp;—<wbr>提案前に、<wbr>責任分界を<wbr>整える」を<wbr>掲げ、<wbr>医療機関の<wbr>導入判断と<wbr>ベンダーの<wbr>提案品質を<wbr>精査する<wbr>第三者機関として<wbr>活動しています。
                     </p>
                     <p>
                         本プログラムへの<wbr>採択は、<wbr>特定の<wbr>AIベンダー・<wbr>クラウド・<wbr>製品の<wbr>推奨を<wbr>意味する<wbr>ものではありません。<wbr>医療機関向けの<wbr>レビューは、<wbr>これまでどおり<wbr>製品中立の<wbr>立場で<wbr>行います。
