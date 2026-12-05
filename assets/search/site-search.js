@@ -201,7 +201,20 @@
     preferGroups.forEach(function (g) {
       if (e.url === g.url && g.terms.some(function (t) { return q.indexOf(t) !== -1; })) score += W.prefer;
     });
-    return score;
+    return adjustScore(score, e, q);
+  }
+
+  function adjustScore(score, entry, q) {
+    // 頁そのものの項目は点を半分にする (ただし題が問いにほぼ含まれるときは下げない)
+    if (entry.url !== "/") return score;
+    var covered = 0;
+    var total = 0;
+    for (var i = 0; i < entry.titleC.length; i++) {
+      total++;
+      if (q.indexOf(entry.titleC.charAt(i)) !== -1) covered++;
+    }
+    if (total > 0 && covered / total >= 0.8) return score;
+    return score * 0.5;
   }
 
   function search(query, limit, ctx) {
@@ -214,6 +227,8 @@
     }).filter(function (r) { return r.score >= CV_SEARCH_CONFIG.minScore; })
       .sort(function (a, b) {
         if (b.score !== a.score) return b.score - a.score;
+        var aHash = a.url.indexOf("#") !== -1, bHash = b.url.indexOf("#") !== -1;
+        if (aHash !== bHash) return aHash ? -1 : 1;
         if (a.date !== b.date) { if (!a.date) return 1; if (!b.date) return -1; return a.date < b.date ? 1 : -1; }
         return a.order - b.order;
       })

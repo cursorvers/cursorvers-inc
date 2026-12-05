@@ -3,10 +3,27 @@
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 検索の索引を読む
-  function initSearchIndex() {
-    var field = document.querySelector('[data-cv-search]');
-    if (!field) return;
+  var INDEX_URL = '/assets/search/search-index.json?v=20261205a';
+  var CSS_URL = '/assets/search/site-search.css?v=20261205b';
+
+  /* 索引と site-search.css を、次のうち早い方で 1 回だけ読む:
+     (a) 窓の中で focusin・pointerenter・touchstart・input が起きたとき、
+     (b) window の load の後の空き時間。 */
+  var searchStarted = false;
+  var searchRetryCount = 0;
+
+  function loadSearchCss() {
+    if (document.querySelector('link[href="' + CSS_URL + '"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = CSS_URL;
+    document.head.appendChild(link);
+  }
+
+  function ensureSearch() {
+    if (searchStarted) return;
+    searchStarted = true;
+    loadSearchCss();
     var init = function () {
       if (window.CursorversSiteSearch) {
         window.CursorversSiteSearch.init(document.querySelector('[data-cv-search]'));
@@ -14,15 +31,46 @@
       }
       return false;
     };
-    fetch('/assets/search/search-index.json?v=20261205a', { credentials: 'same-origin' })
-      .then(function (res) { return res.json(); })
+    fetch(INDEX_URL, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) { throw new Error('index fetch failed: ' + res.status); }
+        return res.json();
+      })
       .then(function (json) {
         window.CURSORVERS_SEARCH_INDEX = json;
         if (!init()) {
           window.addEventListener('load', function () { init(); }, false);
         }
       })
-      .catch(function (err) { console.warn(err); });
+      .catch(function (err) {
+        console.warn(err);
+        searchStarted = false;
+        if (searchRetryCount < 2) {
+          searchRetryCount += 1;
+          window.setTimeout(function () { ensureSearch(); }, 1500);
+        }
+      });
+  }
+
+  function initLazySearch() {
+    var field = document.querySelector('[data-cv-search]');
+    if (field) {
+      ['focusin', 'pointerenter', 'touchstart', 'input'].forEach(function (ev) {
+        field.addEventListener(ev, ensureSearch, { once: true, passive: true });
+      });
+    }
+    var schedule = function () {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(ensureSearch, { timeout: 2000 });
+      } else {
+        window.setTimeout(ensureSearch, 1500);
+      }
+    };
+    if (document.readyState === 'complete') {
+      schedule();
+    } else {
+      window.addEventListener('load', schedule, false);
+    }
   }
 
   // 窓の例文の入れ替え
@@ -73,7 +121,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    initSearchIndex();
+    initLazySearch();
     initHeroExamples();
   });
 })();

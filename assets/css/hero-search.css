@@ -1,4 +1,5 @@
-/* ヒーロー (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びに替えた)。白地に黒文字、差し色 1 つ。CSS は #main の中だけに効く。 */
+/* ヒーロー (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びに替えた)。白地に黒文字、差し色 1 つ。CSS は #main の中だけに効く。
+   2026-12-05b: 窓の一覧・案内の見た目 (site-search.css) は後で JS が読む。最初の画面で見える窓の箱・入力欄・送信の button・例の button の規則は、すべてこの file にある。 */
 #main.hero-mono {
   /* 変数 (参考の版の名前) */
   --c-bg: #FFFFFF;
@@ -194,6 +195,12 @@
   padding: 12px;
   text-align: left;
 }
+/* 768 以上は、例の button の行が 1 行に収まるように箱を広げる (2026-12-05b) */
+@media (min-width: 768px) {
+  #main .lp-hero__search {
+    max-width: 960px;
+  }
+}
 #main .cv-search__form {
   margin: 0;
 }
@@ -276,7 +283,8 @@
   color: transparent;
 }
 
-/* 結果の panel は窓のすぐ下に (動画に重なる) */
+/* 結果の panel は窓のすぐ下に (動画に重なる)。
+   (site-search.css は後で読むので、最初は hidden のまま。ここにある規則だけで隠れる) */
 #main .cv-search__panel {
   position: absolute;
   left: 12px;
@@ -315,7 +323,8 @@
   display: none;
 }
 
-/* 例の button の行 (小さな丸い札) */
+/* 例の button の行 (小さな丸い札)。
+   2026-12-05b: 字と左右の余白を少し詰めた (1440・1280・1024 で 1 行に収めるため) */
 #main .lp-hero__examples {
   display: flex;
   flex-wrap: wrap;
@@ -333,12 +342,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 999px;
   background: #fff;
   border: 1px solid var(--c-line);
   font-family: var(--ff-sans);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--c-ink-2);
   cursor: pointer;
 }
@@ -484,3 +493,8 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* site-search.css を後で読むまでの間も、窓の見た目を変えないための写し (2026-12-05b) */
+#main .cv-search { color: #172033; }
+#main .cv-search__input { flex: 1 1 auto; border-radius: 28px; }
+#main .cv-search__panel { margin-top: 12px; }

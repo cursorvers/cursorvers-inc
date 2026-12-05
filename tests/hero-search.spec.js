@@ -8,7 +8,7 @@ const { test, expect } = require("@playwright/test");
 test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
   test.use({ serviceWorkers: "block" });
 
-  async function openTop(page) {
+  async function blockExternal(page) {
     await page.route("**/*", (route) => {
       const u = route.request().url();
       if (u.startsWith("http://127.0.0.1:") || u.startsWith("http://localhost") || u.startsWith("data:") || u.startsWith("blob:")) {
@@ -17,7 +17,23 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
         route.abort();
       }
     });
+  }
+
+  async function openTop(page) {
+    await blockExternal(page);
     await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      return (
+        document.readyState !== "loading" &&
+        typeof window.CursorversSiteSearch !== "undefined" &&
+        input !== null
+      );
+    });
+    await page.evaluate(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      input.focus();
+    });
     await page.waitForFunction(() => {
       const input = document.querySelector("#main [data-cv-search-input]");
       return input && input.getAttribute("data-cv-search-ready") === "true";
@@ -32,6 +48,12 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
         return { href: a.getAttribute("href"), title: a.querySelector(".cv-search__title").textContent };
       });
     });
+  }
+
+  async function chipTops(page) {
+    return page.evaluate(() =>
+      Array.from(document.querySelectorAll("#main [data-cv-search-query]")).map((b) => b.getBoundingClientRect().top)
+    );
   }
 
   test("ヒーローに窓があり、見える字に「AI」が無い。例の button が 5 つ", async ({ page }) => {
@@ -136,5 +158,72 @@ test.describe("トップのヒーローの検索の窓 (hero-search)", () => {
     });
     expect(heading).toContain("何を頼めますか");
   });
-});
 
+  test("最初の HTML に site-search.css の <link> が無く、後で 1 つだけ足される", async ({ page }) => {
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => !!document.querySelector("#main [data-cv-search]"));
+    const before = await page.evaluate(() => document.querySelectorAll('link[href*="site-search.css"]').length);
+    expect(before).toBe(0);
+    await page.waitForFunction(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      return input && input.getAttribute("data-cv-search-ready") === "true";
+    });
+    const after = await page.evaluate(() => document.querySelectorAll('link[href*="site-search.css"]').length);
+    expect(after).toBe(1);
+  });
+
+  test("頁を開いてから load までに search-index.json への要求が無い", async ({ page }) => {
+    const indexRequests = [];
+    page.on("request", (req) => {
+      if (req.url().includes("search-index.json")) indexRequests.push(req.url());
+    });
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "load" });
+    expect(indexRequests.length).toBe(0);
+  });
+
+  test("窓に focus すると索引が読まれて data-cv-search-ready が true になる", async ({ page }) => {
+    const indexRequests = [];
+    page.on("request", (req) => {
+      if (req.url().includes("search-index.json")) indexRequests.push(req.url());
+    });
+    await blockExternal(page);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => !!document.querySelector("#main [data-cv-search-input]"));
+    await page.evaluate(() => document.querySelector("#main [data-cv-search-input]").focus());
+    await page.waitForFunction(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      return input && input.getAttribute("data-cv-search-ready") === "true";
+    }, { timeout: 5000 });
+    expect(indexRequests.length).toBeGreaterThanOrEqual(1);
+    // 1 回だけ読む
+    const n = indexRequests.length;
+    await page.evaluate(() => {
+      const input = document.querySelector("#main [data-cv-search-input]");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+    expect(indexRequests.length).toBe(n);
+  });
+
+  test("1440・1280・1024 では 5 つの例の button の上端がすべて同じ", async ({ page }) => {
+    for (const width of [1440, 1280, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openTop(page);
+      const tops = await chipTops(page);
+      expect(tops.length).toBe(5);
+      const distinct = Array.from(new Set(tops.map((t) => Math.round(t * 100) / 100)));
+      expect(distinct.length, `幅 ${width}: ${JSON.stringify(tops)}`).toBe(1);
+    }
+  });
+
+  test("768 では例の button の上端の種類が 2 つ以下", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await openTop(page);
+    const tops = await chipTops(page);
+    expect(tops.length).toBe(5);
+    const distinct = Array.from(new Set(tops.map((t) => Math.round(t * 100) / 100)));
+    expect(distinct.length, `幅 768: ${JSON.stringify(tops)}`).toBeLessThanOrEqual(2);
+  });
+});

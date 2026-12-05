@@ -141,8 +141,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/renewal.css?v=20261008m">
-    <link rel="stylesheet" href="assets/search/site-search.css?v=20261205a">
-    <link rel="stylesheet" href="assets/css/hero-search.css?v=20261205a">
+    <link rel="stylesheet" href="assets/css/hero-search.css?v=20261205b">
     <!-- renewal:end -->
     <style>
         :root { --c-azure-soft: #7FA3CC; }
@@ -1317,7 +1316,7 @@ header.glass-nav, .glass-nav {
     </header>
 
     <!-- Hero Section (2026-12-05 に、文・ボタン・検索の窓・動画の縦並びへ替えた。
-     白地に黒文字、差し色 1 つ。背景は波の動画 (2026-10-11 に 3D の街並みから替えた。3D は cursorvers.jp へ移した)。
+     白地に黒文字、差し色 1 つ。動画は枠の中の 1 枚で、背景ではない (2026-10-11 に 3D の街並みから替えた。3D は cursorvers.jp へ移した)。
      動画は自サイトの hero_v13_mobile.mp4 (960×540、約 3.6MiB) と hero_v13_pc.mp4 (1920×1080、約 11.1MiB。Pexels 3571264 の 2560×1440 原本から 2 パスで作り直した。Cloudflare Pages は 1 ファイル 25MiB まで) (CSP の media-src 'self')。差し替えるときはファイル名の版を上げる (AGENTS.md R1・R2)。
      型は scripts/lint-media-asset-policy.mjs の R6〜R8 (iPhone Safari の自動再生): <source> を使わず src を直接指定し、直後の script で再生を確実にする。
      一時停止のボタンあり (WCAG 2.2.2)。reduced-motion では再生せず静止画のまま。
@@ -2409,8 +2408,8 @@ header.glass-nav, .glass-nav {
     <script src="assets/js/nav.js" defer></script>
     <script src="assets/js/reveal.js" defer></script>
     <script src="assets/js/cookie-consent.js" defer></script>
-    <script src="assets/search/site-search.js?v=20261205a" defer></script>
-    <script src="assets/js/hero-search.js?v=20261205a" defer></script>
+    <script src="assets/search/site-search.js?v=20261205b" defer></script>
+    <script src="assets/js/hero-search.js?v=20261205b" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const observer = new IntersectionObserver((entries) => {
@@ -2469,7 +2468,7 @@ header.glass-nav, .glass-nav {
                     /* ?v= は CDN エッジキャッシュ迂回用 (sw.js は edge で 4h キャッシュされるため、
                        SW 更新を即配布するには登録 URL 側で cache key を変える。sw.js の
                        CACHE_VERSION 更新時はここも同じ値に上げること) */
-                    navigator.serviceWorker.register('/sw.js?v=2.4.0', { updateViaCache: 'none' })
+                    navigator.serviceWorker.register('/sw.js?v=2.4.1', { updateViaCache: 'none' })
                         .then((registration) => {
                             console.log('[PWA] Service Worker registered:', registration.scope);
                             registration.update().catch(() => {});
