@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  検索の窓 (assets/search/site-search.js) の試験用の小さな頁。本物の index.html は変えない。
+  組み込み方の見本も兼ねる (docs/site-search-integration.md)。
+  noindex。索引は同じ origin の JSON を fetch して window.CURSORVERS_SEARCH_INDEX に入れてから初期化する。
+  追加の回答の層の切り替えは中継 (/api/ask) の側だけで、入力中 (input の debounce) は外へ何も送らない。
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>検索の窓 試験頁</title>
+  <link rel="stylesheet" href="/assets/search/site-search.css">
+  <script src="/assets/search/site-search.js" defer></script>
+</head>
+<body>
+  <main class="fixture-main">
+    <h1>検索の窓 (試験)</h1>
+
+    <div class="cv-search" data-cv-search>
+      <form class="cv-search__form" role="search" action="/search" autocomplete="off">
+        <label class="cv-search__label" for="cv-q">サイト内を検索</label>
+        <div class="cv-search__box">
+          <input class="cv-search__input" id="cv-q" name="q" type="search" data-cv-search-input
+                 placeholder="何をお探しですか (例: 補助金、研修)" autocomplete="off">
+          <button class="cv-search__submit" type="submit">検索</button>
+        </div>
+      </form>
+
+      <div class="cv-search__panel" data-cv-search-panel hidden>
+        <p class="cv-search__count" data-cv-search-count aria-live="polite"></p>
+        <ul class="cv-search__list" id="cv-search-list" data-cv-search-list role="listbox" aria-label="検索結果"></ul>
+        <div class="cv-search__no" data-cv-search-no hidden></div>
+      </div>
+
+      <section class="cv-ai-answer" data-cv-ai-answer hidden></section>
+      <span class="cv-sr-only" data-cv-search-live></span>
+    </div>
+
+    <p class="fixture-examples">
+      <button type="button" data-cv-search-query="補助金">補助金</button>
+      <button type="button" data-cv-search-query="ガバナンス研修">ガバナンス研修</button>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      fetch('/assets/search/search-index.json')
+        .then(function (r) { return r.json(); })
+        .then(function (index) {
+          window.CURSORVERS_SEARCH_INDEX = index;
+          window.__cvSearch = window.CursorversSiteSearch.init();
+          window.__cvReady = true;
+        })
+        .catch(function (e) { window.__cvError = String(e); window.__cvReady = true; });
+    })();
+  </script>
+</body>
+</html>
+
