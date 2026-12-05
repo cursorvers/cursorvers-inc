@@ -7,7 +7,7 @@
 .news-detail {
   --nd-s: 0.75rem;   /* 小: 題名と副題の間 */
   --nd-b: 1.125rem;  /* パンくずから日付の行、題名から英語の行まで (18px) */
-  --nd-d: 0.875rem;  /* 日付の行から題名まで (14px) */
+  --nd-d: 2.25rem;   /* 日付の行から題名まで (スマホ 36px、PC 48px) */
   --nd-body: 4.25rem; /* 英語の行から本文の最初の枠まで、白い頭 (スマホ 68px) */
   --nd-body-band: 3rem; /* 英語の行から本文の最初の枠まで、帯の頭 (帯の内側の下を除く、スマホ 48px) */
   --nd-m: 2.75rem;   /* 白い頭の上の余白: header の下からパンくずまで (スマホ 44px) */
@@ -15,7 +15,7 @@
   --nd-band-top: 3.25rem; /* 帯の内側の上の padding: header の下からパンくずまでの間を決める (スマホ 52px) */
   --nd-h1: clamp(1.375rem, 1rem + 1.25vw, 2.125rem); /* 題名: 22px〜34px */
 }
-@media (min-width: 768px) { .news-detail { --nd-m: 3.5rem; --nd-band-top: 3.75rem; --nd-body: 5.5rem; --nd-body-band: 4.25rem; } }
+@media (min-width: 768px) { .news-detail { --nd-d: 3rem; --nd-m: 3.5rem; --nd-band-top: 3.75rem; --nd-body: 5.5rem; --nd-body-band: 4.25rem; } }
 
 .news-detail .news-head { padding-top: var(--nd-m); padding-bottom: 0; }   /* 白い頭: 上は中、下は本文側の中に任せる */
 .news-detail .news-head--band { padding-top: var(--nd-band-top); padding-bottom: var(--nd-l); }   /* 背景のある帯の頭: 上は帯の頭の上の余白、帯の内側の下は大 */
