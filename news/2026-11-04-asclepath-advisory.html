@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-logo.css">
     <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205f">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,18 +94,14 @@
         .adv-hero .adv-meta time { color: #6B7280; }
         .adv-hero a:focus-visible { outline-color: #3E6FA8; }
         /* ロゴの札: 白地に Cursorvers と Asclepath のロゴを × で並べる。先方ロゴは先方の承諾を得て使用 */
-        .adv-lockup-card { display: inline-flex; align-items: center; gap: 20px; background: #FFFFFF; border-radius: 16px; padding: 16px 26px; margin: 0 auto 32px; border: 1px solid #E3EAF3; box-shadow: 0 1px 2px rgba(17,17,17,.06), 0 10px 28px -14px rgba(62,111,168,.35); }
         .adv-hero h1.hero-h1.h1-advisory { color: #111111; }
-        .adv-lockup-card .adv-lockup-cvr { height: 72px; width: auto; }
-        .adv-lockup-card .adv-lockup-x { color: #9CA3AF; font-size: 20px; line-height: 1; }
-        @media (min-width: 768px) { .adv-lockup-card { gap: 28px; padding: 20px 36px; } .adv-lockup-card .adv-lockup-cvr { height: 96px; } }
         @media (min-width: 1024px) { .adv-hero { padding-left: 48px; padding-right: 48px; } }
         .adv-lockup-asc { display:inline-flex; align-items:center; gap:10px; }
         .adv-lockup-asc-mark { height:50px; width:auto; }
         .adv-lockup-asc-name { font-weight:800; font-size:28px; letter-spacing:-.01em; color:#0B1B3F; line-height:1; }
         @media (min-width: 768px) { .adv-lockup-asc-mark { height:64px; } .adv-lockup-asc-name { font-size:36px; } }
-        @media (max-width: 480px) { .adv-lockup-card { gap:14px; padding:12px 18px; } .adv-lockup-card .adv-lockup-cvr { height:56px; } .adv-lockup-asc { gap:7px; } .adv-lockup-asc-mark { height:38px; } .adv-lockup-asc-name { font-size:22px; } }
-        @media (max-width: 359px) { .adv-lockup-card { gap:10px; padding:10px 14px; } .adv-lockup-card .adv-lockup-cvr { height:46px; } .adv-lockup-asc { gap:5px; } .adv-lockup-asc-mark { height:30px; } .adv-lockup-asc-name { font-size:18px; } }
+        @media (max-width: 480px) { .adv-lockup-asc { gap:7px; } .adv-lockup-asc-mark { height:38px; } .adv-lockup-asc-name { font-size:22px; } }
+        @media (max-width: 359px) { .adv-lockup-asc { gap:5px; } .adv-lockup-asc-mark { height:30px; } .adv-lockup-asc-name { font-size:18px; } }
         .adv-hero h1.hero-h1.h1-advisory { font-size: min(var(--nd-h1), calc((100vw - 48px) / 17)); word-break: keep-all; overflow-wrap: anywhere; }
 </style>
 </head>
@@ -159,9 +156,9 @@
                     </ol>
                 </nav>
                 <div class="adv-lockup-card" role="img" aria-label="Cursorvers × Asclepath株式会社">
-                    <img src="../assets/brand/cvr_logo_dark.png" alt="" width="131" height="112" class="adv-lockup-cvr">
-                    <span class="adv-lockup-x" aria-hidden="true">×</span>
-                    <span class="adv-lockup-asc"><img src="../images/asclepath-mark.png" alt="" width="240" height="196" class="adv-lockup-asc-mark"><span class="adv-lockup-asc-name">Asclepath</span></span>
+                    <span class="cvx-logo"><img src="../assets/brand/cvr_logo_dark.png" alt="" class="cvx-mark cvx-mark--cv"><span class="cvx-name-cv">Cursorvers</span></span>
+                    <span class="cvx-x" aria-hidden="true">×</span>
+                    <span class="cvx-logo adv-lockup-asc"><img src="../images/asclepath-mark.png" alt="" width="240" height="196" class="adv-lockup-asc-mark"><span class="adv-lockup-asc-name">Asclepath</span></span>
                 </div>
                 <div class="flex items-center gap-3 mb-4 adv-meta">
                     <time datetime="2026-11-04" class="text-sm text-gray-500 font-en">2026.11.04</time>
