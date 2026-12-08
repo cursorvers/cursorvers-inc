@@ -1,0 +1,50 @@
+/* お知らせに並べる自社ロゴと相手のロゴ */
+.cvx-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 7px 14px;
+}
+
+.cvx-mark {
+  height: 26px;
+  width: auto;
+}
+
+.cvx-mark--cv { mix-blend-mode: multiply; }
+
+.cvx-name-cv {
+  font-family: var(--font-en, inherit);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1f2937;
+}
+
+.cvx-x { font-size: 18px; line-height: 1; color: #9ca3af; }
+
+/* 幅のある個別記事では横並び、狭い画面ではトップと同じ縦並びにする */
+.adv-lockup-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  background: #fff;
+  border: 1px solid #e3eaf3;
+  border-radius: 16px;
+  padding: 16px 26px;
+  margin: 0 auto 32px;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, .06), 0 10px 28px -14px rgba(62, 111, 168, .35);
+}
+
+@media (min-width: 768px) {
+  .adv-lockup-card { gap: 28px; padding: 20px 36px; }
+}
+
+@media (max-width: 600px) {
+  .adv-lockup-card { flex-direction: column; gap: 6px; padding: 12px 18px; }
+}

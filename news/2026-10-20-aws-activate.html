@@ -35,6 +35,7 @@
 
     <link rel="stylesheet" href="../dist/tailwind.min.css?v=20261011a">
     <link rel="stylesheet" href="../assets/css/renewal.css?v=20261008m">
+    <link rel="stylesheet" href="../assets/css/news-logo.css">
     <link rel="stylesheet" href="../assets/css/news-detail.css?v=20261205f">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,14 +100,10 @@
         .aws-hero .aws-sub { color: rgba(255, 255, 255, .72); }
         .aws-hero a:focus-visible { outline-color: #FFFFFF; }
         /* ロゴの札: 白地に Cursorvers と AWS Activate の公式ロゴを「×」で並べる。AWS のロゴは無改変で、自社のロゴより小さくする (AWS Activate ロゴ ガイドライン: 自社を主に見せる) */
-        .adv-lockup-card { display: inline-flex; align-items: center; gap: 20px; background: #FFFFFF; border-radius: 16px; padding: 16px 26px; margin: 0 auto 32px; border: 1px solid #E3EAF3; box-shadow: 0 1px 2px rgba(17,17,17,.06), 0 10px 28px -14px rgba(62,111,168,.35); }
-        .adv-lockup-card .adv-lockup-cvr { height: 72px; width: auto; }
-        .adv-lockup-card .adv-lockup-x { color: #9CA3AF; font-size: 20px; line-height: 1; }
-        .adv-lockup-card .aws-lockup-aws { height: 28px; width: auto; }
-        @media (min-width: 768px) { .adv-lockup-card { gap: 28px; padding: 20px 36px; } .adv-lockup-card .adv-lockup-cvr { height: 96px; } .adv-lockup-card .aws-lockup-aws { height: 34px; } }
+        .aws-lockup-aws { height: 28px; width: auto; }
+        @media (min-width: 768px) { .aws-lockup-aws { height: 34px; } }
         @media (min-width: 1024px) { .aws-hero { padding-left: 48px; padding-right: 48px; } }
-        @media (max-width: 480px) { .adv-lockup-card { gap: 14px; padding: 12px 18px; } .adv-lockup-card .adv-lockup-cvr { height: 56px; } }
-        @media (max-width: 359px) { .adv-lockup-card { gap: 10px; padding: 10px 14px; } .adv-lockup-card .adv-lockup-cvr { height: 46px; } .adv-lockup-card .aws-lockup-aws { height: 22px; } }
+        @media (max-width: 359px) { .aws-lockup-aws { height: 22px; } }
     .en-line { font-size: 14px; line-height: 1.6; color: #6B7280; letter-spacing: 0; }
 .en-line--dark { color: rgba(255, 255, 255, .62); }
 </style>
@@ -162,9 +159,9 @@
                     </ol>
                 </nav>
                 <div class="adv-lockup-card" role="img" aria-label="Cursorvers × AWS Activate">
-                    <img src="../assets/brand/cvr_logo_dark.png" alt="" width="131" height="112" class="adv-lockup-cvr">
-                    <span class="adv-lockup-x" aria-hidden="true">×</span>
-                    <img src="../images/aws-activate-logo.png" alt="" width="253" height="69" class="aws-lockup-aws">
+                    <span class="cvx-logo"><img src="../assets/brand/cvr_logo_dark.png" alt="" class="cvx-mark cvx-mark--cv"><span class="cvx-name-cv">Cursorvers</span></span>
+                    <span class="cvx-x" aria-hidden="true">×</span>
+                    <span class="cvx-logo"><img src="../images/aws-activate-logo.png" alt="" width="253" height="69" class="aws-lockup-aws"></span>
                 </div>
                 <div class="flex items-center gap-3 mb-4 aws-meta">
                     <time datetime="2026-10-20" class="text-sm text-gray-500 font-en">2026.10.20</time>
