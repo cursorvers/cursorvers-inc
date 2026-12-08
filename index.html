@@ -1199,14 +1199,15 @@ header.glass-nav, .glass-nav {
 
 /* お知らせ欄の NVIDIA Inception 公式バッジ: 自社の枠 (高さ 40px・幅 129px) より幅が狭い範囲で少し大きくする */
 #news .news-visual-badge { height: 44px; width: auto; }
-/* お知らせ欄の AWS Activate ロゴ: 横長なので高さ 32px (幅 117px) にして、自社の枠 (高さ 40px・幅 129px) より小さくする */
+/* お知らせ欄の AWS Activate ロゴは高さ 32px (幅 117px) にして、自社の枠より小さくする */
 #news .news-visual-badge.news-visual-badge--aws { height: 32px; }
-/* Cursorvers × Asclepath のロゴの組み (2026-11-04 試作) */
+/* お知らせ欄のロゴの組み */
 .cvx-logo { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:7px 14px; }
 .cvx-mark { height:26px; width:auto; }
 .cvx-mark--cv { mix-blend-mode:multiply; }
 .cvx-name-cv { font-family: var(--font-en, inherit); font-weight:700; font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:#1F2937; }
 .cvx-name-asc { font-weight:800; font-size:17px; letter-spacing:-.01em; color:#0B1B3F; }
+.cvx-name-coremed { font-family: var(--font-en); font-weight:800; font-size:18px; letter-spacing:.02em; color:#111111; }
 .cvx-name-asc--sm { font-size:14px; }
 .cvx-x { font-size:18px; line-height:1; color:#9CA3AF; }
 .cvx-client-logo { flex-shrink:0; margin-left:16px; width:144px; height:64px; background:#fff; border:1px solid #F3F4F6; border-radius:8px; box-shadow:0 1px 2px rgba(0,0,0,.05); display:flex; align-items:center; justify-content:center; gap:6px; padding:0 8px; }
@@ -2125,9 +2126,9 @@ header.glass-nav, .glass-nav {
                     <a href="news/2026-12-04-coremed-youtube.html" class="news-row-link">
                         <div class="news-card-v2-visual news-visual-lockup-card" aria-label="Cursorvers × COREMED">
                             <div class="news-visual-lockup">
-                                <span class="news-visual-brand">Cursorvers</span>
-                                <span class="news-visual-x" aria-hidden="true">×</span>
-                                <span class="news-visual-wordmark news-visual-wordmark--amber">COREMED</span>
+                                <span class="cvx-logo"><img src="assets/brand/cvr_logo_dark.png" alt="" class="cvx-mark cvx-mark--cv"><span class="cvx-name-cv">Cursorvers</span></span>
+                                <span class="cvx-x" aria-hidden="true">×</span>
+                                <span class="cvx-logo"><span class="cvx-name-coremed">COREMED</span></span>
                             </div>
                             <span class="news-visual-caption jp-keep">YouTube&nbsp;動画</span>
                         </div>
@@ -2177,9 +2178,9 @@ header.glass-nav, .glass-nav {
                     <a href="news/2026-10-20-aws-activate.html" class="news-row-link">
                         <div class="news-card-v2-visual news-visual-lockup-card" aria-label="Cursorvers × AWS Activate (Founders)">
                             <div class="news-visual-lockup">
-                                <span class="news-visual-brand">Cursorvers</span>
-                                <span class="news-visual-x" aria-hidden="true">×</span>
-                                <img src="images/aws-activate-logo.png" alt="AWS Activate" width="117" height="32" class="news-visual-badge news-visual-badge--aws">
+                                <span class="cvx-logo"><img src="assets/brand/cvr_logo_dark.png" alt="" class="cvx-mark cvx-mark--cv"><span class="cvx-name-cv">Cursorvers</span></span>
+                                <span class="cvx-x" aria-hidden="true">×</span>
+                                <span class="cvx-logo"><img src="images/aws-activate-logo.png" alt="AWS Activate" width="117" height="32" class="news-visual-badge news-visual-badge--aws"></span>
                             </div>
                             <span class="news-visual-caption jp-keep">AWS&nbsp;の<wbr>スタートアップ<wbr>支援プログラム<wbr>（Founders）</span>
                         </div>
