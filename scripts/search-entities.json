@@ -18,7 +18,7 @@
         "Founder",
         "創業者"
       ],
-      "summary": "Cursorvers Founder の大田原正幸。医師・博士（医学）。救命救急医として臨床に立ち、杏林大学保健学部救急救命学科准教授として教育・研究にあたる傍ら、Cursorversを創業しました。登壇や受賞、動画への出演があります。",
+      "summary": "Cursorvers Founder の大田原正幸。医師・博士（医学）。救命救急医として臨床に立ち、Cursorversを創業しました。登壇や受賞、動画への出演があります。",
       "evidence": [
         {
           "page": "message.html",
@@ -27,10 +27,6 @@
         {
           "page": "message.html",
           "text": "私は救命救急医として臨床現場に立つ中で"
-        },
-        {
-          "page": "message.html",
-          "text": "現在は杏林大学保健学部救急救命学科准教授として教育・研究にあたる傍ら、Cursorversを創業。"
         },
         {
           "page": "news/2026-10-03-jaam54-luncheon-seminar.html",
@@ -46,7 +42,7 @@
         },
         {
           "page": "news/2026-12-04-coremed-youtube.html",
-          "text": "Cursorvers Founder の大田原正幸 （杏林大学保健学部救急救命学科 准教授）が、医療ビジネス専門チャンネル 「COREMED」の YouTube 動画に出演しました。"
+          "text": "Cursorvers Founder の大田原正幸が、医療ビジネス専門チャンネル 「COREMED」の YouTube 動画に出演しました。"
         }
       ],
       "links": [
