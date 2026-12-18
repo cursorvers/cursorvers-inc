@@ -2,10 +2,22 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 
-const videoTitle =
-  "【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）";
-const embedSrc = "https://www.youtube-nocookie.com/embed/3ozNHNiTkTw";
-const watchHref = "https://youtu.be/3ozNHNiTkTw";
+const videos = [
+  {
+    label: "前編",
+    videoTitle:
+      "【開業医のAI活用】有料版なら安全？患者情報は入れていい？最低限守る3つのルール（前編）",
+    embedSrc: "https://www.youtube-nocookie.com/embed/3ozNHNiTkTw",
+    watchHref: "https://youtu.be/3ozNHNiTkTw",
+  },
+  {
+    label: "後編",
+    videoTitle:
+      "【開業医のAI活用】小さな医院ほど事故が重い｜仕組みで守るAIガバナンス（後編）",
+    embedSrc: "https://www.youtube-nocookie.com/embed/GlIbtHD2Khk",
+    watchHref: "https://youtu.be/GlIbtHD2Khk",
+  },
+];
 const articlePath = "news/2026-12-04-coremed-youtube.html";
 const listPages = ["/index.html", "/news.html"];
 
@@ -44,20 +56,24 @@ test.describe("News embed", () => {
       const articleLink = page.locator(`a[href="${articlePath}"]`);
       expect(await articleLink.count()).toBeGreaterThan(0);
 
-      await expect(page.locator(`iframe[src="${embedSrc}"]`)).toHaveCount(0);
+      for (const video of videos) {
+        await expect(page.locator(`iframe[src="${video.embedSrc}"]`)).toHaveCount(0);
+        await expect(page.locator(`a[href="${video.watchHref}"]`)).toHaveCount(0);
+      }
       await expect(page.locator(".news-embed-frame")).toHaveCount(0);
-      await expect(page.locator(`a[href="${watchHref}"]`)).toHaveCount(0);
       await expect(page.locator(".yt-facade")).toHaveCount(0);
     });
   }
 
-  test("article page has one direct iframe with the agreed attributes", async ({
+  for (const { label, videoTitle, embedSrc, watchHref } of videos) {
+  test(`article page has one direct iframe for ${label} with the agreed attributes`, async ({
     page,
   }) => {
     await page.goto(`/${articlePath}`, { waitUntil: "domcontentloaded" });
 
     const iframe = page.locator(`iframe[src="${embedSrc}"]`);
     await expect(iframe).toHaveCount(1);
+    await expect(page.locator(".news-embed-frame")).toHaveCount(2);
     await expect(iframe).toHaveAttribute("loading", "lazy");
     await expect(iframe).toHaveAttribute("title", videoTitle);
     await expect(iframe).toHaveAttribute(
@@ -79,7 +95,7 @@ test.describe("News embed", () => {
     await expect(page.locator(".yt-facade")).toHaveCount(0);
   });
 
-  test("watch link on the article page opens YouTube safely", async ({ page }) => {
+  test(`watch link for ${label} on the article page opens YouTube safely`, async ({ page }) => {
     await page.goto(`/${articlePath}`, { waitUntil: "domcontentloaded" });
 
     const link = page.locator(`a[href="${watchHref}"]`);
@@ -90,6 +106,7 @@ test.describe("News embed", () => {
     expect(relTokens).toContain("noopener");
     expect(relTokens).toContain("noreferrer");
   });
+  }
 
   test("embed frame keeps 16:9 and fits in a 390px viewport", async ({
     page,
@@ -97,14 +114,20 @@ test.describe("News embed", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${articlePath}`, { waitUntil: "domcontentloaded" });
 
-    const frame = page.locator(".news-embed-frame");
-    await expect(frame).toHaveCount(1);
+    const frames = page.locator(".news-embed-frame");
+    await expect(frames).toHaveCount(2);
+    const frame = frames.first();
     await frame.scrollIntoViewIfNeeded();
 
     const box = await frame.boundingBox();
     expect(box).not.toBeNull();
     expect(box.width).toBeLessThanOrEqual(390);
     expect(box.height / box.width).toBeCloseTo(0.5625, 2);
+    for (const frame of await frames.all()) {
+      const b = await frame.boundingBox();
+      expect(b.width).toBeLessThanOrEqual(390);
+      expect(b.height / b.width).toBeCloseTo(0.5625, 2);
+    }
   });
 
   test("_headers allows only Cloudflare and youtube-nocookie in frame-src", async () => {

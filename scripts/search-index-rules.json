@@ -9,6 +9,7 @@
     { "prefix": "https://health-isac-japan.jp/wp-content/uploads/2026/10/hijss_2606.pdf", "include": true, "type": "公式の発表", "reason": "登壇の告知の資料" },
     { "prefix": "https://mspo.org/jsmsp/3rdjsmsp/program/", "include": true, "type": "公式の発表", "reason": "学会のプログラム" },
     { "prefix": "https://youtu.be/3ozNHNiTkTw", "include": true, "type": "資料", "reason": "当社の者が出演した動画 (お知らせ 2026-12-04 の頁から link)" },
+    { "prefix": "https://youtu.be/GlIbtHD2Khk", "include": true, "type": "資料", "reason": "当社の者が出演した動画の後編 (お知らせ 2026-12-04 の頁から link)" },
 
     { "prefix": "https://app.cursorvers.jp/", "include": false, "reason": "申し込みの画面で、説明の頁でない" },
     { "prefix": "https://cursorvers.com/", "include": false, "reason": "索引に入れた自社の頁そのもの (canonical)" },
