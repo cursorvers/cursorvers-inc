@@ -149,6 +149,14 @@
             }
         }
 
+        /* 360〜389px は h1 の箱を左右に広げ、「運用アセスメントの」を字の大きさを変えずに 1 行に収める */
+        @media (min-width: 360px) and (max-width: 389px) {
+            h1.hero-h1 {
+                margin-left: -0.61rem;
+                margin-right: -0.61rem;
+            }
+        }
+
         /* PC向け大きめフォント（年配経営者向け） */
         @media (min-width: 768px) {
             .text-body-lg {
