@@ -133,6 +133,22 @@
             }
         }
 
+        /* 389px 以下: 728px の幅と列の割合 (28%・24%) の余りを外し、Lite の料金が最初の画面に収まるようにする */
+        @media (max-width: 389px) {
+            .comparison-table {
+                min-width: 0;
+            }
+            .comparison-table th:first-child,
+            .comparison-table td:first-child {
+                width: auto;
+                white-space: nowrap;
+            }
+            .comparison-table th:not(:first-child),
+            .comparison-table td:not(:first-child) {
+                width: auto;
+            }
+        }
+
         /* PC向け大きめフォント（年配経営者向け） */
         @media (min-width: 768px) {
             .text-body-lg {
