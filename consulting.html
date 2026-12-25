@@ -39,6 +39,7 @@
     <!-- renewal:end -->
     
     <style>
+        .jp-keep { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
         body { font-family: "Noto Sans JP", system-ui, sans-serif; font-feature-settings: "palt"; background: #FFFFFF; color: #111111; }
         .glass-nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); }
         a:focus-visible, button:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
@@ -255,7 +256,7 @@
                 <div class="grid md:grid-cols-3 gap-6">
                     <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
                         <p class="text-flame text-sm font-bold tracking-[0.2em] mb-4 font-en">01</p>
-                        <h3 class="text-2xl font-bold mb-4">提案書への赤入れ</h3>
+                        <h3 class="jp-keep text-2xl font-bold mb-4">提案書への<wbr>赤入れ</h3>
                         <p class="text-lg text-text-secondary leading-relaxed">
                             臨床現場の運用負荷、患者情報、適応範囲、説明責任の観点から、弱く見える表現を修正します。
                         </p>

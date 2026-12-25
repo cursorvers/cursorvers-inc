@@ -87,34 +87,37 @@
         /* モバイル向け比較表最適化 */
         @media (max-width: 767px) {
             .comparison-table {
-                font-size: 0.7rem;
-                min-width: 720px;
+                font-size: 0.75rem;
+                min-width: 728px;
                 table-layout: auto;
                 width: 100%;
             }
             .comparison-table th,
             .comparison-table td {
                 padding: 0.45rem 0.25rem !important;
-                font-size: 0.65rem !important;
+                font-size: 0.75rem !important;
                 line-height: 1.3;
                 word-break: keep-all;
             }
             .comparison-table th {
-                font-size: 0.6rem !important;
+                font-size: 0.75rem !important;
             }
             .comparison-table th span {
-                font-size: 0.55rem !important;
+                font-size: 0.875rem !important;
             }
             .comparison-table svg {
                 font-size: 0.75rem !important;
             }
             .feature-category td {
-                font-size: 0.65rem !important;
+                font-size: 0.75rem !important;
                 padding: 0.45rem 0.25rem !important;
             }
             /* text-lgクラスをオーバーライド */
             .comparison-table .text-lg {
-                font-size: 0.65rem !important;
+                font-size: 0.75rem !important;
+            }
+            .comparison-table th.text-lg {
+                font-size: 0.875rem !important;
             }
             .comparison-table .text-xl {
                 font-size: 0.75rem !important;
@@ -130,18 +133,19 @@
             }
         }
 
-        /* 極小画面（iPhone SE等） */
-        @media (max-width: 374px) {
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.2rem 0.1rem !important;
-                font-size: 0.5rem !important;
+        /* 389px 以下: 728px の幅と列の割合 (28%・24%) の余りを外し、Lite の料金が最初の画面に収まるようにする */
+        @media (max-width: 389px) {
+            .comparison-table {
+                min-width: 0;
             }
-            .comparison-table th {
-                font-size: 0.45rem !important;
+            .comparison-table th:first-child,
+            .comparison-table td:first-child {
+                width: auto;
+                white-space: nowrap;
             }
-            .comparison-table th span {
-                font-size: 0.4rem !important;
+            .comparison-table th:not(:first-child),
+            .comparison-table td:not(:first-child) {
+                width: auto;
             }
         }
 
@@ -321,8 +325,8 @@
             <!-- Hero Content -->
             <div class="relative z-10 max-w-4xl mx-auto mb-24 md:mb-32">
                 <p class="text-lg font-semibold text-flame mb-4 font-en">医療機関向け</p>
-                <h1 class="hero-h1 text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                    AI導入判断と運用アセスメントの<br class="br-pc"><span class="gradient-text">第三者レビュー</span>
+                <h1 class="jp-keep hero-h1 text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+                    AI導入判断と<wbr>運用アセスメントの<br class="br-pc"><span class="gradient-text">第三者レビュー</span>
                 </h1>
 <p lang="en" class="en-line" style="margin:-0.5rem auto 1.5rem; max-width:42rem;">For medical institutions: a product-neutral, third-party clinical review, from vendor proposals before approval through post-deployment assessment.</p>
                 <p class="text-xl md:text-2xl text-text-secondary max-w-2xl mx-auto mb-8 leading-relaxed text-balance">
@@ -389,7 +393,7 @@
         <!-- Positioning Section -->
         <section class="py-16 md:py-20 px-6 bg-white">
             <div class="max-w-6xl mx-auto text-center">
-                <h2 class="text-3xl md:text-4xl font-bold mb-6">製品を選ぶ前に、使い続けるための判断軸を整える</h2>
+                <h2 class="jp-keep text-3xl md:text-4xl font-bold mb-6">製品を選ぶ前に、<wbr>使い続けるための<wbr>判断軸を整える</h2>
                 <p class="text-xl text-text-secondary leading-relaxed max-w-3xl mx-auto mb-10">
                     医療AIの導入は、機能比較だけでは決められません。責任分界、患者情報、現場運用、説明責任、運用後のアセスメント観点を、製品中立の立場で点検します。
                 </p>
